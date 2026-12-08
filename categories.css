@@ -366,3 +366,13 @@ footer { font-size: 12px; }
   .category-list { gap: 7px; }
   .category-filter-row { justify-content: space-between; }
 }
+
+/* スマホで入力欄にフォーカスした際の自動ズームを防ぐ */
+@media (max-width: 540px) {
+  .composer input:not([type="checkbox"]):not([type="radio"]),
+  .composer select,
+  .category-form input,
+  .category-filter-row select {
+    font-size: 16px;
+  }
+}
