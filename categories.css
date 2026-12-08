@@ -249,3 +249,120 @@
     justify-content: space-between;
   }
 }
+
+
+/* 追加フォームを大きく、タスク名とカテゴリを選ぶ構成に */
+.composer #task-form { display: grid; gap: 14px; }
+.task-entry-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: stretch; }
+.composer #task-input {
+  width: 100%; min-width: 0; min-height: 62px; box-sizing: border-box;
+  border: 1px solid #dfe7dc; border-radius: 14px; background: #fff;
+  padding: 16px 20px; color: #273229; font: inherit; font-size: 19px;
+  outline: none; box-shadow: 0 2px 8px #26382408;
+}
+.composer #task-input::placeholder { color: #9aa597; opacity: 1; }
+.composer #task-input:focus { border-color: #7fa181; box-shadow: 0 0 0 4px #47785918; }
+.composer .add-button {
+  display: inline-flex; min-width: 132px; min-height: 62px; align-items: center;
+  justify-content: center; gap: 8px; border: 0; border-radius: 14px;
+  background: #477859; color: #fff; padding: 0 22px; font: inherit;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+.composer .add-button:hover { background: #3d684d; }
+.composer .add-button:active { transform: translateY(1px); }
+.composer .add-button span:first-child { font-size: 24px; line-height: 1; }
+.composer .form-options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.date-option, .category-option {
+  display: inline-flex; min-height: 42px; align-items: center; gap: 9px;
+  border: 1px solid #e1e7de; border-radius: 11px; background: #fff;
+  padding: 6px 11px; color: #657563; font-size: 13px;
+}
+.date-option input { min-width: 125px; border: 0; background: transparent; color: #445342; font: inherit; font-size: 13px; }
+.category-option select {
+  width: auto; min-width: 155px; max-width: 220px; border: 0; outline: 0;
+  background: transparent; color: #445342; font: inherit; font-size: 13px; cursor: pointer;
+}
+.category-option select:invalid { color: #8b9688; }
+.form-hint { margin-left: auto; color: #899487; font-size: 12px; }
+
+/* 画面全体の文字を少し大きく */
+.subtitle { font-size: 15px; }
+.eyebrow { font-size: 11px; }
+.progress-copy { font-size: 14px; }
+#progress-message { font-size: 13px; }
+.section-heading h2 { font-size: 21px; }
+.filters .filter { font-size: 13px; }
+.category-filter-row { gap: 10px; padding-top: 14px; color: #758172; font-size: 12px; }
+.category-filter-row select {
+  border: 1px solid #e1e7de; border-radius: 9px; background: #fff;
+  color: #536252; padding: 8px 11px; font: inherit; font-size: 12px; cursor: pointer;
+}
+.task-title { font-size: 16px; }
+.task-meta { font-size: 12px; }
+.category-tag { font-size: 11px; }
+.empty-state { font-size: 14px; }
+footer { font-size: 12px; }
+
+/* 常に見えるカテゴリ管理カード */
+.category-manager {
+  margin: 17px 0 8px; padding: 16px; border: 1px solid #e3e9df;
+  border-radius: 16px; background: linear-gradient(145deg, #fbfcfa 0%, #f3f7f1 100%);
+}
+.category-manager-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.category-manager-kicker { margin: 0 0 4px; color: #82917e; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; }
+.category-manager-heading h3 { margin: 0; color: #344333; font-size: 17px; font-weight: 700; }
+.category-manager-description { margin: 5px 0 0; color: #71806f; font-size: 13px; line-height: 1.55; }
+.category-manager-icon {
+  display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center;
+  border: 1px solid #e1e9dc; border-radius: 12px; background: #fff; color: #63805f; font-size: 18px;
+}
+.category-form { display: flex; gap: 9px; margin: 0 0 13px; }
+.category-form input {
+  flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box;
+  border: 1px solid #dfe6dc; border-radius: 10px; background: #fff;
+  padding: 10px 13px; color: #273229; font: inherit; font-size: 14px; outline: none;
+}
+.category-form input::placeholder { color: #a1aaa0; }
+.category-form input:focus { border-color: #91ad91; box-shadow: 0 0 0 3px #47785915; }
+.category-form button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border: 0; border-radius: 10px; background: #477859; color: #fff;
+  padding: 0 16px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.category-form button:hover { background: #3d684d; }
+.category-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.category-list li {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 38px;
+  border: 1px solid #e1e8dd; border-radius: 11px; background: #fff;
+  padding: 4px 5px 4px 12px; color: #52614f; font-size: 13px; box-shadow: 0 1px 2px #26382408;
+}
+.category-remove {
+  border: 0; border-radius: 7px; background: #f7f3f1; color: #9a6c62;
+  padding: 7px 9px; font: inherit; font-size: 11px; cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+.category-remove:hover { background: #f2e3df; color: #87564c; }
+.category-manager-note { margin: 12px 0 0; color: #7e897c; font-size: 12px; line-height: 1.55; }
+.category-work { background: #edf2e9; color: #5d795a; }
+.category-study { background: #edf0f8; color: #6676a1; }
+.category-home { background: #f6eee8; color: #9a7659; }
+.category-shopping { background: #f8eef0; color: #a7717d; }
+.category-other { background: #eef2f1; color: #71847e; }
+.category-remove:focus-visible, .category-form button:focus-visible,
+.category-filter-row select:focus-visible, .category-option select:focus-visible,
+.composer #task-input:focus-visible, .composer .add-button:focus-visible {
+  outline: 3px solid #47785940; outline-offset: 2px;
+}
+@media (max-width: 540px) {
+  .composer #task-input { min-height: 58px; padding: 13px 14px; font-size: 17px; }
+  .composer .add-button { min-width: 104px; min-height: 58px; padding-inline: 14px; }
+  .composer .form-options { align-items: stretch; gap: 8px; }
+  .date-option, .category-option { flex: 1 1 100%; justify-content: flex-start; }
+  .date-option input, .category-option select { flex: 1; min-width: 0; max-width: none; }
+  .form-hint { flex-basis: 100%; margin-left: 2px; }
+  .category-manager { padding: 14px; }
+  .category-form button { padding-inline: 13px; }
+  .category-list { gap: 7px; }
+  .category-filter-row { justify-content: space-between; }
+}

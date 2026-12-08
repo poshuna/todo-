@@ -33,8 +33,9 @@ function renderCategoryControls() {
   const filterValue = state.categoryFilter;
   taskSelect.replaceChildren();
   categorySelect.replaceChildren();
-  const unclassified = new Option('未分類', '');
-  taskSelect.add(unclassified);
+  const placeholder = new Option('カテゴリを選択', '');
+  placeholder.disabled = true;
+  taskSelect.add(placeholder);
   const all = new Option('すべてのカテゴリ', 'all');
   categorySelect.add(all);
   categorySelect.add(new Option('未分類', ''));
@@ -145,8 +146,9 @@ function updateTask(id, changes) { state.tasks = state.tasks.map(task => task.id
 $('#task-form').addEventListener('submit', event => {
   event.preventDefault();
   const title = $('#task-input').value.trim();
-  if (!title) return;
-  state.tasks.unshift({ id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, title, dueDate: $('#task-date').value, category: $('#task-category').value, done: false, createdAt: new Date().toISOString() });
+  const category = $('#task-category').value;
+  if (!title || !category) return;
+  state.tasks.unshift({ id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, title, dueDate: $('#task-date').value, category, done: false, createdAt: new Date().toISOString() });
   $('#task-input').value = ''; $('#task-date').value = '';
   state.filter = 'all'; persistAndRender(); $('#task-input').focus();
 });

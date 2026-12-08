@@ -31,13 +31,15 @@
 
     <section class="composer" aria-label="タスクを追加">
       <form id="task-form">
-        <label class="sr-only" for="task-input">新しいタスク</label>
-        <input id="task-input" maxlength="120" placeholder="次にやることは？" autocomplete="off" required>
-        <button class="add-button" type="submit"><span aria-hidden="true">＋</span><span>追加</span></button>
+        <div class="task-entry-row">
+          <label class="sr-only" for="task-input">新しいタスク</label>
+          <input id="task-input" maxlength="120" placeholder="次にやることは？" autocomplete="off" required>
+          <button class="add-button" type="submit"><span aria-hidden="true">＋</span><span>追加</span></button>
+        </div>
         <div class="form-options">
-          <label class="date-option"><span aria-hidden="true">◷</span><span class="sr-only">期限</span><input type="date" id="task-date" aria-label="期限を設定"></label>
-          <label class="category-option"><span aria-hidden="true">▦</span><span class="sr-only">カテゴリ</span><select id="task-category" aria-label="カテゴリ"></select></label>
-          <span class="form-hint">Enter でも追加できます</span>
+          <label class="date-option"><span aria-hidden="true">◷</span><span>期限</span><input type="date" id="task-date" aria-label="期限を設定"></label>
+          <label class="category-option"><span aria-hidden="true">▦</span><span>カテゴリ</span><select id="task-category" aria-label="カテゴリ" required></select></label>
+          <span class="form-hint">タスク名とカテゴリを選んで追加</span>
         </div>
       </form>
     </section>
