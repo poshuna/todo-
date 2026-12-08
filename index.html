@@ -51,16 +51,26 @@
         <button class="filter" data-filter="active" type="button">未完了 <span id="count-active">0</span></button>
         <button class="filter" data-filter="completed" type="button">完了 <span id="count-completed">0</span></button>
       </nav>
-      <div class="category-filter-row"><label for="category-filter">カテゴリで絞り込み</label><select id="category-filter"></select></div>
-      <details class="category-manager">
-        <summary>カテゴリを追加・削除</summary>
+
+      <section class="category-manager" aria-labelledby="category-manager-title">
+        <div class="category-manager-heading">
+          <div>
+            <p class="category-manager-kicker">CATEGORIES</p>
+            <h3 id="category-manager-title">カテゴリ管理</h3>
+            <p class="category-manager-description">タスクを整理するカテゴリを追加・削除できます。</p>
+          </div>
+          <span class="category-manager-icon" aria-hidden="true">▦</span>
+        </div>
         <form id="category-form" class="category-form">
           <label class="sr-only" for="category-name">新しいカテゴリ名</label>
-          <input id="category-name" maxlength="24" placeholder="カテゴリ名を入力" autocomplete="off" required>
-          <button type="submit">追加</button>
+          <input id="category-name" maxlength="24" placeholder="例：仕事、勉強" autocomplete="off" required>
+          <button type="submit"><span aria-hidden="true">＋</span> 追加</button>
         </form>
         <ul id="category-list" class="category-list" aria-label="登録済みカテゴリ"></ul>
-      </details>
+        <p class="category-manager-note">カテゴリを削除すると、そのカテゴリのタスクは未分類になります。</p>
+      </section>
+
+      <div class="category-filter-row"><label for="category-filter">カテゴリで絞り込み</label><select id="category-filter"></select></div>
       <ul class="task-list" id="task-list" aria-live="polite"></ul>
       <div class="empty-state" id="empty-state"><span class="empty-icon">✳</span><p id="empty-title">リストはまだ空です</p><span id="empty-copy">思いついたことを追加してみましょう。</span></div>
     </section>
