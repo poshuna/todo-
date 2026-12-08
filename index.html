@@ -7,6 +7,7 @@
   <meta name="description" content="毎日のやることを、すっきり整理するToDoリスト。">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="categories.css">
   <title>motto — やることリスト</title>
 </head>
 <body>
@@ -35,6 +36,7 @@
         <button class="add-button" type="submit"><span aria-hidden="true">＋</span><span>追加</span></button>
         <div class="form-options">
           <label class="date-option"><span aria-hidden="true">◷</span><span class="sr-only">期限</span><input type="date" id="task-date" aria-label="期限を設定"></label>
+          <label class="category-option"><span aria-hidden="true">▦</span><span class="sr-only">カテゴリ</span><select id="task-category" aria-label="カテゴリ"></select></label>
           <span class="form-hint">Enter でも追加できます</span>
         </div>
       </form>
@@ -49,6 +51,16 @@
         <button class="filter" data-filter="active" type="button">未完了 <span id="count-active">0</span></button>
         <button class="filter" data-filter="completed" type="button">完了 <span id="count-completed">0</span></button>
       </nav>
+      <div class="category-filter-row"><label for="category-filter">カテゴリで絞り込み</label><select id="category-filter"></select></div>
+      <details class="category-manager">
+        <summary>カテゴリを追加・削除</summary>
+        <form id="category-form" class="category-form">
+          <label class="sr-only" for="category-name">新しいカテゴリ名</label>
+          <input id="category-name" maxlength="24" placeholder="カテゴリ名を入力" autocomplete="off" required>
+          <button type="submit">追加</button>
+        </form>
+        <ul id="category-list" class="category-list" aria-label="登録済みカテゴリ"></ul>
+      </details>
       <ul class="task-list" id="task-list" aria-live="polite"></ul>
       <div class="empty-state" id="empty-state"><span class="empty-icon">✳</span><p id="empty-title">リストはまだ空です</p><span id="empty-copy">思いついたことを追加してみましょう。</span></div>
     </section>
