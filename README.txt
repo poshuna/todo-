@@ -1,14 +1,5 @@
 # motto UI 更新
 
-## 変更内容
-- タスク名入力欄と「追加」ボタンを拡大。
-- タスク名とカテゴリの両方を選ぶまで登録できないよう変更。
-- 進捗、タスク一覧、絞り込み、カテゴリの文字サイズを少し拡大。
-- カテゴリ管理を常に見えるカードとして表示。
-- Service Worker のキャッシュ名を v4 に更新。
-- スマホで入力欄をタップしたときの自動ズームを防止。
+変更内容：入力欄と追加ボタンの拡大、タスク名とカテゴリの必須化、文字サイズの調整、常時表示のカテゴリ管理、Service Workerキャッシュ更新、スマホ入力時の自動ズーム対策。
 
-## 保存方法
-ZIPを展開し、index.html、app.js、categories.css、sw.jsを試作２フォルダの同名ファイルに置き換えてください。
-その後、Vercelへ再デプロイしてください。
-styles.css、manifest.webmanifestはそのままです。
+ZIPを展開し、index.html、app.js、categories.css、sw.jsを試作２フォルダの同名ファイルに置き換えてください。その後、Vercelへ再デプロイしてください。styles.cssとmanifest.webmanifestはそのままです。

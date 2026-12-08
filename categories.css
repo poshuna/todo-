@@ -376,3 +376,12 @@ footer { font-size: 12px; }
     font-size: 16px;
   }
 }
+
+/* 画面幅に依存せず、スマホの入力フォントを16px以上に保つ */
+@media screen and (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
