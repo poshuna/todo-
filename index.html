@@ -23,6 +23,12 @@
       <p class="subtitle">今日の自分にちょうどいいペースで。</p>
     </section>
 
+    <section class="progress-card task-progress" aria-label="今日の進捗">
+      <div class="progress-copy"><span>今日の進捗</span><strong id="progress-count">0 / 0 完了</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <p id="progress-message">まずは、今日やることをひとつ書いてみましょう。</p>
+    </section>
+
     <section class="tasks-section">
       <div class="section-heading"><div><p class="eyebrow">YOUR LIST</p><h2>タスク <span id="task-total">0</span></h2></div>
         <button id="clear-completed" class="text-button" type="button" hidden>完了を削除</button>
@@ -36,12 +42,6 @@
       <div class="category-filter-row"><label for="category-filter">カテゴリで絞り込み</label><select id="category-filter"></select></div>
       <ul class="task-list" id="task-list" aria-live="polite"></ul>
       <div class="empty-state" id="empty-state"><span class="empty-icon">✳</span><p id="empty-title">リストはまだ空です</p><span id="empty-copy">思いついたことを追加してみましょう。</span></div>
-    </section>
-
-    <section class="progress-card task-progress" aria-label="今日の進捗">
-      <div class="progress-copy"><span>今日の進捗</span><strong id="progress-count">0 / 0 完了</strong></div>
-      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-      <p id="progress-message">まずは、今日やることをひとつ書いてみましょう。</p>
     </section>
 
     <section class="composer task-composer" aria-label="タスクを追加">
