@@ -1,4 +1,4 @@
-const CACHE = 'motto-shell-v6';
+const CACHE = 'motto-shell-v7';
 const ASSETS = ['./', './index.html', './styles.css', './categories.css', './app.js', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
