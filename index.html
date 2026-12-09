@@ -60,21 +60,56 @@
     </section>
 
     <section class="category-manager" aria-labelledby="category-manager-title">
-      <div class="category-manager-heading">
-        <div>
-          <p class="category-manager-kicker">CATEGORIES</p>
-          <h3 id="category-manager-title">カテゴリ管理</h3>
-          <p class="category-manager-description">タスクを整理するカテゴリを追加・削除できます。</p>
-        </div>
-        <span class="category-manager-icon" aria-hidden="true">▦</span>
+      <div class="manager-tabs" role="tablist" aria-label="リスト管理">
+        <button class="manager-tab active" id="categories-tab" type="button" role="tab" aria-selected="true" aria-controls="categories-panel">カテゴリ</button>
+        <button class="manager-tab" id="routines-tab" type="button" role="tab" aria-selected="false" aria-controls="routines-panel">ルーティン</button>
       </div>
-      <form id="category-form" class="category-form">
-        <label class="sr-only" for="category-name">新しいカテゴリ名</label>
-        <input id="category-name" maxlength="24" placeholder="例：仕事、勉強" autocomplete="off" required>
-        <button type="submit"><span aria-hidden="true">＋</span> 追加</button>
-      </form>
-      <ul id="category-list" class="category-list" aria-label="登録済みカテゴリ"></ul>
-      <p class="category-manager-note">カテゴリを削除すると、そのカテゴリのタスクは未分類になります。</p>
+
+      <div id="categories-panel" class="manager-panel" role="tabpanel" aria-labelledby="categories-tab">
+        <div class="category-manager-heading">
+          <div>
+            <p class="category-manager-kicker">CATEGORIES</p>
+            <h3 id="category-manager-title">カテゴリ管理</h3>
+            <p class="category-manager-description">タスクを整理するカテゴリを追加・削除できます。</p>
+          </div>
+          <span class="category-manager-icon" aria-hidden="true">▦</span>
+        </div>
+        <form id="category-form" class="category-form">
+          <label class="sr-only" for="category-name">新しいカテゴリ名</label>
+          <input id="category-name" maxlength="24" placeholder="例：仕事、勉強" autocomplete="off" required>
+          <button type="submit"><span aria-hidden="true">＋</span> 追加</button>
+        </form>
+        <ul id="category-list" class="category-list" aria-label="登録済みカテゴリ"></ul>
+        <p class="category-manager-note">カテゴリを削除すると、そのカテゴリのタスクは未分類になります。</p>
+      </div>
+
+      <div id="routines-panel" class="manager-panel" role="tabpanel" aria-labelledby="routines-tab" hidden>
+        <div class="category-manager-heading">
+          <div>
+            <p class="category-manager-kicker">DAILY ROUTINES</p>
+            <h3>毎日のルーティン</h3>
+            <p class="category-manager-description">毎日くり返すタスクを登録できます。今日の分はタスク一覧の一番上に表示します。</p>
+          </div>
+          <span class="category-manager-icon" aria-hidden="true">↻</span>
+        </div>
+        <form id="routine-form" class="category-form">
+          <label class="sr-only" for="routine-name">新しいルーティン名</label>
+          <input id="routine-name" maxlength="120" placeholder="例：ストレッチをする" autocomplete="off" required>
+          <button type="submit"><span aria-hidden="true">＋</span> 追加</button>
+        </form>
+        <ul id="routine-list" class="category-list" aria-label="登録済みルーティン"></ul>
+        <p class="category-manager-note">ルーティンは毎朝未完了に戻り、前日の状態は記録に残ります。</p>
+      </div>
+    </section>
+
+    <section class="history-panel" aria-label="過去のタスク記録">
+      <details id="history-details">
+        <summary><span>記録</span><span class="history-count" id="history-count">0件</span></summary>
+        <p class="history-description">過去7日間の完了状況と、日付ごとのタスクを見返せます。</p>
+        <div class="history-chart" id="history-chart" role="img" aria-label="過去7日間のタスク完了状況"></div>
+        <p class="history-empty" id="history-empty">まだ記録はありません。タスクを完了または削除すると、ここに残ります。</p>
+        <div class="history-list" id="history-list"></div>
+      </details>
     </section>
 
     <footer><span>小さく始めて、ひとつずつ。</span><span>motto <b>·</b> v1</span></footer>

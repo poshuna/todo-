@@ -399,10 +399,94 @@ footer { font-size: 12px; }
 @media (max-width: 540px) {
   .welcome #today-label { font-size: 13px; }
 }
+.history-panel {
+  margin: 14px 0 8px;
+  border: 1px solid #e3e9df;
+  border-radius: 15px;
+  background: #fff;
+}
+.history-panel > details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  color: #40533f;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.history-count {
+  margin-left: auto;
+  border-radius: 99px;
+  background: #eff4ed;
+  color: #6b8068;
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.history-description, .history-empty {
+  margin: 0;
+  padding: 0 16px 12px;
+  color: #818b7e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.history-list { padding: 0 12px 12px; }
+.history-day { border-top: 1px solid #edf0eb; }
+.history-day > summary {
+  padding: 11px 5px;
+  color: #5d6e5b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.history-task-list { list-style: none; margin: 0; padding: 0 4px 8px; }
+.history-task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 4px;
+  border-top: 1px solid #f1f3ef;
+}
+.history-task-title { color: #3b4639; font-size: 12px; overflow-wrap: anywhere; }
+.history-task-done .history-task-title { color: #929b90; text-decoration: line-through; }
+.history-task-details { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; color: #879183; font-size: 10px; }
+.history-task-status { border-radius: 6px; background: #eff4ed; color: #5f805e; padding: 3px 7px; }
+.history-task:not(.history-task-done) .history-task-status { background: #f4f1ed; color: #8b7d6c; }
 
 /* カテゴリ名入力欄のスマホ自動ズーム対策を明示 */
 @media screen and (max-width: 1024px) {
   #category-name {
     font-size: 16px !important;
   }
+}
+
+/* カテゴリ・ルーティン切り替え */
+.manager-tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+.manager-tab {
+  border: 1px solid #dce5d9; border-radius: 9px; background: #fff; color: #71806f;
+  padding: 9px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.manager-tab.active { border-color: #477859; background: #477859; color: #fff; }
+.manager-tab:focus-visible { outline: 3px solid #47785940; outline-offset: 2px; }
+.manager-panel[hidden] { display: none; }
+.routine-task { border-color: #e0e9dd; background: #fbfdf9; }
+.routine-task .category-tag { background: #eaf3e9; color: #547857; }
+
+/* 過去7日間の完了数グラフ */
+.history-chart {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;
+  align-items: end; margin: 0 12px 16px; padding: 12px 8px 8px;
+  border: 1px solid #edf0eb; border-radius: 12px; background: #fbfcfa;
+}
+.chart-day { display: grid; min-width: 0; grid-template-rows: auto 76px auto; gap: 5px; justify-items: center; }
+.chart-value, .chart-label { color: #7c8978; font-size: 10px; white-space: nowrap; }
+.chart-bar { display: flex; width: min(24px, 72%); height: 100%; align-items: end; overflow: hidden; border-radius: 7px; background: #edf1eb; }
+.chart-bar span { display: block; width: 100%; min-height: 0; border-radius: 7px; background: #5a8968; transition: height 180ms ease; }
+@media (max-width: 420px) {
+  .history-chart { gap: 4px; margin-inline: 8px; padding-inline: 4px; }
+  .chart-value, .chart-label { font-size: 9px; }
 }

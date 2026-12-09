@@ -1,170 +1,193 @@
 const STORAGE_KEY = 'motto.tasks.v1';
 const CATEGORY_STORAGE_KEY = 'motto.categories.v1';
+const HISTORY_STORAGE_KEY = 'motto.history.v1';
+const ROUTINE_STORAGE_KEY = 'motto.routines.v1';
+const ROUTINE_CHECKS_KEY = 'motto.routineChecks.v1';
+const DAILY_STATS_KEY = 'motto.dailyStats.v1';
+const ACTIVE_DAY_KEY = 'motto.activeDay.v1';
 const DEFAULT_CATEGORIES = [
   { id: 'work', name: '仕事' }, { id: 'study', name: '勉強' }, { id: 'home', name: '家事' },
   { id: 'shopping', name: '買い物' }, { id: 'other', name: 'その他' }
 ];
-const state = { tasks: loadTasks(), categories: loadCategories(), filter: 'all', categoryFilter: 'all' };
-const $ = (selector) => document.querySelector(selector);
+const today = () => localDayKey(new Date());
+const state = {
+  tasks: loadArray(STORAGE_KEY), categories: loadCategories(), history: loadArray(HISTORY_STORAGE_KEY),
+  routines: loadArray(ROUTINE_STORAGE_KEY), routineChecks: loadObject(ROUTINE_CHECKS_KEY),
+  dailyStats: loadObject(DAILY_STATS_KEY), filter: 'all', categoryFilter: 'all'
+};
+const $ = selector => document.querySelector(selector);
 
-function loadTasks() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(saved) ? saved.filter(task => task && typeof task.title === 'string') : [];
-  } catch { return []; }
-}
-
+function loadArray(key) { try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; } catch { return []; } }
+function loadObject(key) { try { const value = JSON.parse(localStorage.getItem(key) || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { return {}; } }
 function loadCategories() {
   try {
     const saved = JSON.parse(localStorage.getItem(CATEGORY_STORAGE_KEY) || 'null');
-    if (!Array.isArray(saved)) return DEFAULT_CATEGORIES.map(category => ({ ...category }));
-    const categories = saved.filter(category => category && typeof category.id === 'string' && category.id && typeof category.name === 'string' && category.name.trim());
-    return categories.length ? categories : DEFAULT_CATEGORIES.map(category => ({ ...category }));
-  } catch { return DEFAULT_CATEGORIES.map(category => ({ ...category })); }
+    if (!Array.isArray(saved)) return DEFAULT_CATEGORIES.map(item => ({ ...item }));
+    const valid = saved.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string' && item.name.trim());
+    return valid.length ? valid : DEFAULT_CATEGORIES.map(item => ({ ...item }));
+  } catch { return DEFAULT_CATEGORIES.map(item => ({ ...item })); }
 }
+function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+function localDayKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+function categoryName(id) { return state.categories.find(item => item.id === id)?.name || '未分類'; }
+function makeId() { return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
+function addRecord({ id, title, category, dueDate = '', status, type = 'task', day = today() }) {
+  const recordId = `${day}:${type}:${id}`;
+  state.history = state.history.filter(item => item.recordId !== recordId);
+  state.history.unshift({ recordId, taskId: id, title, dueDate, categoryName: categoryName(category), status, type, day, archivedAt: new Date().toISOString() });
+  save(HISTORY_STORAGE_KEY, state.history);
+}
+function removeRecord(id, type = 'task', day = today()) {
+  state.history = state.history.filter(item => item.recordId !== `${day}:${type}:${id}`);
+  save(HISTORY_STORAGE_KEY, state.history);
+}
+function dayCounts(day) {
+  const tasks = state.tasks;
+  const routines = state.routines;
+  const checks = state.routineChecks[day] || {};
+  return { total: tasks.length + routines.length, completed: tasks.filter(item => item.done).length + routines.filter(item => checks[item.id]).length };
+}
+function rolloverIfNeeded() {
+  const currentDay = today();
+  let previousDay = localStorage.getItem(ACTIVE_DAY_KEY);
+  if (!previousDay) { localStorage.setItem(ACTIVE_DAY_KEY, currentDay); return; }
+  if (previousDay >= currentDay) return;
+  const counts = dayCounts(previousDay);
+  state.dailyStats[previousDay] = counts;
+  state.tasks.forEach(task => addRecord({ ...task, status: task.done ? 'completed' : 'unfinished', day: previousDay }));
+  const checks = state.routineChecks[previousDay] || {};
+  state.routines.forEach(routine => addRecord({ id: routine.id, title: routine.title, category: '', status: checks[routine.id] ? 'completed' : 'unfinished', type: 'routine', day: previousDay }));
+  state.tasks = [];
+  state.routineChecks[currentDay] ||= {};
+  localStorage.setItem(ACTIVE_DAY_KEY, currentDay);
+  save(STORAGE_KEY, state.tasks); save(HISTORY_STORAGE_KEY, state.history);
+  save(DAILY_STATS_KEY, state.dailyStats); save(ROUTINE_CHECKS_KEY, state.routineChecks);
+}
+function persistAndRender() { save(STORAGE_KEY, state.tasks); render(); }
 
-function saveTasks() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks)); }
-function saveCategories() { localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(state.categories)); }
-function categoryName(id) { return state.categories.find(category => category.id === id)?.name || '未分類'; }
 function renderCategoryControls() {
-  const taskSelect = $('#task-category');
-  const categorySelect = $('#category-filter');
-  const taskValue = taskSelect.value;
-  const filterValue = state.categoryFilter;
-  taskSelect.replaceChildren();
-  categorySelect.replaceChildren();
-  const placeholder = new Option('カテゴリを選択', '');
-  placeholder.disabled = true;
-  taskSelect.add(placeholder);
-  const all = new Option('すべてのカテゴリ', 'all');
-  categorySelect.add(all);
-  categorySelect.add(new Option('未分類', ''));
+  const taskSelect = $('#task-category'), filterSelect = $('#category-filter');
+  const taskValue = taskSelect.value, filterValue = state.categoryFilter;
+  taskSelect.replaceChildren(); filterSelect.replaceChildren();
+  const placeholder = new Option('カテゴリを選択', ''); placeholder.disabled = true; taskSelect.add(placeholder);
+  filterSelect.add(new Option('すべてのカテゴリ', 'all')); filterSelect.add(new Option('未分類', ''));
+  state.categories.forEach(category => { taskSelect.add(new Option(category.name, category.id)); filterSelect.add(new Option(category.name, category.id)); });
+  taskSelect.value = state.categories.some(item => item.id === taskValue) ? taskValue : '';
+  filterSelect.value = filterValue === 'all' || filterValue === '' || state.categories.some(item => item.id === filterValue) ? filterValue : 'all';
+  state.categoryFilter = filterSelect.value;
+  const list = $('#category-list'); list.replaceChildren();
   state.categories.forEach(category => {
-    taskSelect.add(new Option(category.name, category.id));
-    categorySelect.add(new Option(category.name, category.id));
-  });
-  taskSelect.value = state.categories.some(category => category.id === taskValue) ? taskValue : '';
-  categorySelect.value = filterValue === 'all' || filterValue === '' || state.categories.some(category => category.id === filterValue) ? filterValue : 'all';
-  state.categoryFilter = categorySelect.value;
-
-  const list = $('#category-list');
-  list.replaceChildren();
-  state.categories.forEach(category => {
-    const item = document.createElement('li');
-    const name = document.createElement('span'); name.textContent = category.name;
-    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'category-remove';
-    remove.textContent = '削除'; remove.setAttribute('aria-label', `${category.name}カテゴリを削除`);
-    remove.addEventListener('click', () => removeCategory(category.id));
-    item.append(name, remove); list.append(item);
+    const row = document.createElement('li'), name = document.createElement('span'), remove = document.createElement('button');
+    name.textContent = category.name; remove.type = 'button'; remove.className = 'category-remove'; remove.textContent = '削除';
+    remove.setAttribute('aria-label', `${category.name}カテゴリを削除`); remove.addEventListener('click', () => removeCategory(category.id));
+    row.append(name, remove); list.append(row);
   });
 }
-
+function renderRoutines() {
+  const list = $('#routine-list'); list.replaceChildren();
+  state.routines.forEach(routine => {
+    const row = document.createElement('li'), name = document.createElement('span'), remove = document.createElement('button');
+    name.textContent = routine.title; remove.type = 'button'; remove.className = 'category-remove'; remove.textContent = '削除';
+    remove.setAttribute('aria-label', `${routine.title}を削除`); remove.addEventListener('click', () => deleteRoutine(routine.id));
+    row.append(name, remove); list.append(row);
+  });
+}
 function addCategory(name) {
-  const cleanName = name.trim();
-  if (!cleanName || state.categories.some(category => category.name.toLocaleLowerCase() === cleanName.toLocaleLowerCase())) return false;
-  const id = crypto.randomUUID ? crypto.randomUUID() : `custom-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  state.categories.push({ id, name: cleanName });
-  saveCategories();
-  render();
-  $('#task-category').value = id;
-  return true;
+  const clean = name.trim();
+  if (!clean || state.categories.some(item => item.name.toLocaleLowerCase() === clean.toLocaleLowerCase())) return false;
+  const id = makeId(); state.categories.push({ id, name: clean }); save(CATEGORY_STORAGE_KEY, state.categories); render(); $('#task-category').value = id; return true;
 }
-
 function removeCategory(id) {
-  const category = state.categories.find(entry => entry.id === id);
+  const category = state.categories.find(item => item.id === id);
   if (!category || !window.confirm(`「${category.name}」を削除しますか？このカテゴリのタスクは未分類になります。`)) return;
-  state.categories = state.categories.filter(category => category.id !== id);
+  state.categories = state.categories.filter(item => item.id !== id);
   state.tasks = state.tasks.map(task => task.category === id ? { ...task, category: '' } : task);
   if (state.categoryFilter === id) state.categoryFilter = 'all';
-  saveCategories();
-  persistAndRender();
+  save(CATEGORY_STORAGE_KEY, state.categories); persistAndRender();
 }
-
 function dateLabel(value) {
   if (!value) return '';
-  const today = new Date(); today.setHours(0,0,0,0);
-  const date = new Date(`${value}T00:00:00`);
-  const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
-  if (date.getTime() === today.getTime()) return '今日まで';
-  if (date.getTime() === tomorrow.getTime()) return '明日まで';
-  return `${date.getMonth()+1}月${date.getDate()}日まで`;
+  const target = new Date(`${value}T00:00:00`), base = new Date(); base.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(base); tomorrow.setDate(tomorrow.getDate() + 1);
+  if (+target === +base) return '今日まで'; if (+target === +tomorrow) return '明日まで';
+  return `${target.getMonth() + 1}月${target.getDate()}日まで`;
+}
+function makeTaskRow({ id, title, done, category, dueDate, routine = false }) {
+  const item = document.createElement('li'); item.className = `task-item${done ? ' done' : ''}${routine ? ' routine-task' : ''}`;
+  const check = document.createElement('button'); check.className = 'check-button'; check.type = 'button'; check.setAttribute('aria-label', done ? '未完了に戻す' : '完了にする'); check.innerHTML = done ? '<span>✓</span>' : '';
+  check.addEventListener('click', () => routine ? toggleRoutine(id) : updateTask(id, { done: !done }));
+  const content = document.createElement('div'), taskTitle = document.createElement('div'); taskTitle.className = 'task-title'; taskTitle.textContent = title; content.append(taskTitle);
+  const tag = document.createElement('span'); tag.className = 'category-tag'; tag.textContent = routine ? 'ルーティン' : categoryName(category); content.append(tag);
+  if (!routine && dueDate) { const meta = document.createElement('div'); meta.className = 'task-meta'; if (!done && dueDate < today()) meta.classList.add('overdue'); meta.textContent = `◷ ${dateLabel(dueDate)}`; content.append(meta); }
+  const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-button'; remove.setAttribute('aria-label', routine ? 'ルーティンを削除' : 'タスクを削除'); remove.textContent = '×';
+  remove.addEventListener('click', () => routine ? deleteRoutine(id) : deleteTask(id)); item.append(check, content, remove); return item;
 }
 function render() {
-  renderCategoryControls();
-  const list = $('#task-list');
-  const completed = state.tasks.filter(task => task.done).length;
-  const active = state.tasks.length - completed;
-  const visible = state.tasks.filter(task => {
-    const matchesStatus = state.filter === 'all' || (state.filter === 'active' ? !task.done : task.done);
-    const matchesCategory = state.categoryFilter === 'all' || (task.category || '') === state.categoryFilter;
-    return matchesStatus && matchesCategory;
-  });
-  $('#task-total').textContent = state.tasks.length;
-  $('#count-all').textContent = state.tasks.length;
-  $('#count-active').textContent = active;
-  $('#count-completed').textContent = completed;
-  $('#progress-count').textContent = `${completed} / ${state.tasks.length} 完了`;
-  $('#progress-fill').style.width = `${state.tasks.length ? (completed / state.tasks.length) * 100 : 0}%`;
-  $('#progress-message').textContent = state.tasks.length === 0 ? 'まずは、今日やることをひとつ書いてみましょう。' : active === 0 ? 'すべて完了！今日もおつかれさまでした。' : 'ひとつずつ進めていきましょう。';
+  renderCategoryControls(); renderRoutines();
+  const list = $('#task-list'), checks = state.routineChecks[today()] || {};
+  const completed = state.tasks.filter(task => task.done).length + state.routines.filter(item => checks[item.id]).length;
+  const total = state.tasks.length + state.routines.length, active = total - completed;
+  const visibleTasks = state.tasks.filter(task => (state.filter === 'all' || (state.filter === 'active' ? !task.done : task.done)) && (state.categoryFilter === 'all' || (task.category || '') === state.categoryFilter));
+  const visibleRoutines = state.routines.filter(item => state.filter === 'all' || (state.filter === 'active' ? !checks[item.id] : checks[item.id]));
+  $('#task-total').textContent = total; $('#count-all').textContent = total; $('#count-active').textContent = active; $('#count-completed').textContent = completed;
+  $('#progress-count').textContent = `${completed} / ${total} 完了`; $('#progress-fill').style.width = `${total ? completed / total * 100 : 0}%`;
+  $('#progress-message').textContent = total === 0 ? 'まずは、今日やることをひとつ書いてみましょう。' : active === 0 ? 'すべて完了！今日もおつかれさまでした。' : 'ひとつずつ進めていきましょう。';
   $('#clear-completed').hidden = completed === 0;
-  document.querySelectorAll('.filter').forEach(button => {
-    const selected = button.dataset.filter === state.filter;
-    button.classList.toggle('active', selected);
-    button.setAttribute('aria-pressed', String(selected));
-  });
-  list.replaceChildren();
-  visible.forEach(task => {
-    const item = document.createElement('li');
-    item.className = `task-item${task.done ? ' done' : ''}`;
-    const check = document.createElement('button');
-    check.className = 'check-button'; check.type = 'button'; check.setAttribute('aria-label', task.done ? '未完了に戻す' : '完了にする');
-    check.innerHTML = task.done ? '<span>✓</span>' : '';
-    check.addEventListener('click', () => updateTask(task.id, { done: !task.done }));
-    const content = document.createElement('div');
-    const title = document.createElement('div'); title.className = 'task-title'; title.textContent = task.title;
-    content.append(title);
-    const tag = document.createElement('span'); tag.className = `category-tag${['work','study','home','shopping','other'].includes(task.category) ? ` category-${task.category}` : ''}`; tag.textContent = categoryName(task.category);
-    content.append(tag);
-    if (task.dueDate) {
-      const meta = document.createElement('div'); meta.className = 'task-meta';
-      if (!task.done && task.dueDate < new Date().toISOString().slice(0,10)) meta.classList.add('overdue');
-      meta.textContent = `◷ ${dateLabel(task.dueDate)}`; content.append(meta);
-    }
-    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-button'; remove.setAttribute('aria-label', 'タスクを削除'); remove.textContent = '×';
-    remove.addEventListener('click', () => { state.tasks = state.tasks.filter(entry => entry.id !== task.id); persistAndRender(); });
-    item.append(check, content, remove); list.append(item);
-  });
-  const empty = visible.length === 0;
-  $('#empty-state').hidden = !empty;
+  document.querySelectorAll('.filter').forEach(button => { const selected = button.dataset.filter === state.filter; button.classList.toggle('active', selected); button.setAttribute('aria-pressed', String(selected)); });
+  list.replaceChildren(); visibleRoutines.forEach(routine => list.append(makeTaskRow({ id: routine.id, title: routine.title, done: !!checks[routine.id], routine: true })));
+  visibleTasks.forEach(task => list.append(makeTaskRow({ ...task })));
+  const empty = visibleRoutines.length + visibleTasks.length === 0; $('#empty-state').hidden = !empty;
   const hasFilters = state.filter !== 'all' || state.categoryFilter !== 'all';
-  $('#empty-title').textContent = state.tasks.length && hasFilters ? 'タスクはありません' : 'リストはまだ空です';
-  $('#empty-copy').textContent = state.tasks.length && hasFilters ? '別の絞り込みを選んでみましょう。' : '思いついたことを追加してみましょう。';
+  $('#empty-title').textContent = total && hasFilters ? 'タスクはありません' : 'リストはまだ空です'; $('#empty-copy').textContent = total && hasFilters ? '別の絞り込みを選んでみましょう。' : '思いついたことを追加してみましょう。';
+  renderHistory();
 }
-function persistAndRender() { saveTasks(); render(); }
-function updateTask(id, changes) { state.tasks = state.tasks.map(task => task.id === id ? { ...task, ...changes } : task); persistAndRender(); }
+function renderHistory() {
+  const container = $('#history-list'); $('#history-count').textContent = `${state.history.length}件`; $('#history-empty').hidden = state.history.length > 0; container.replaceChildren();
+  const groups = new Map();
+  [...state.history].sort((a, b) => (b.day || b.archivedAt || '').localeCompare(a.day || a.archivedAt || '')).forEach(item => { const day = item.day || localDayKey(new Date(item.archivedAt || Date.now())); if (!groups.has(day)) groups.set(day, []); groups.get(day).push(item); });
+  groups.forEach((items, day) => {
+    const group = document.createElement('details'); group.className = 'history-day'; const summary = document.createElement('summary');
+    summary.textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(`${day}T00:00:00`));
+    const list = document.createElement('ul'); list.className = 'history-task-list';
+    items.forEach(item => { const row = document.createElement('li'); row.className = `history-task${item.status === 'completed' ? ' history-task-done' : ''}`; const title = document.createElement('span'); title.className = 'history-task-title'; title.textContent = item.title; const details = document.createElement('span'); details.className = 'history-task-details'; const category = document.createElement('span'); category.textContent = item.type === 'routine' ? 'ルーティン' : item.categoryName || '未分類'; const status = document.createElement('span'); status.className = 'history-task-status'; status.textContent = item.status === 'completed' ? '完了' : item.status === 'deleted' ? '削除' : '未完了'; details.append(category, status); row.append(title, details); list.append(row); });
+    group.append(summary, list); container.append(group);
+  });
+  renderChart();
+}
+function renderChart() {
+  const chart = $('#history-chart'); chart.replaceChildren();
+  const days = []; for (let offset = 6; offset >= 0; offset--) { const date = new Date(); date.setDate(date.getDate() - offset); const key = localDayKey(date); days.push({ key, date, ...(state.dailyStats[key] || (key === today() ? dayCounts(key) : { total: 0, completed: 0 })) }); }
+  days.forEach(item => { const column = document.createElement('div'); column.className = 'chart-day'; const value = document.createElement('span'); value.className = 'chart-value'; value.textContent = `${item.completed}/${item.total}`; const bar = document.createElement('div'); bar.className = 'chart-bar'; const fill = document.createElement('span'); fill.style.height = `${item.total ? Math.max(6, item.completed / item.total * 100) : 0}%`; bar.append(fill); const label = document.createElement('span'); label.className = 'chart-label'; label.textContent = `${item.date.getMonth() + 1}/${item.date.getDate()}`; column.append(value, bar, label); chart.append(column); });
+}
+function updateTask(id, changes) {
+  state.tasks = state.tasks.map(task => task.id === id ? { ...task, ...changes } : task); const task = state.tasks.find(item => item.id === id);
+  if (changes.done === true) addRecord({ ...task, status: 'completed' }); if (changes.done === false) removeRecord(id);
+  persistAndRender();
+}
+function deleteTask(id) { const task = state.tasks.find(item => item.id === id); if (!task) return; addRecord({ ...task, status: task.done ? 'completed' : 'deleted' }); state.tasks = state.tasks.filter(item => item.id !== id); persistAndRender(); }
+function toggleRoutine(id) { const day = today(); state.routineChecks[day] ||= {}; state.routineChecks[day][id] = !state.routineChecks[day][id]; const routine = state.routines.find(item => item.id === id); if (state.routineChecks[day][id]) addRecord({ id, title: routine.title, category: '', status: 'completed', type: 'routine', day }); else removeRecord(id, 'routine', day); save(ROUTINE_CHECKS_KEY, state.routineChecks); render(); }
+function deleteRoutine(id) {
+  const routine = state.routines.find(item => item.id === id);
+  if (!routine || !window.confirm(`「${routine.title}」をルーティンから削除しますか？`)) return;
+  const day = today(), done = !!state.routineChecks[day]?.[id];
+  addRecord({ id, title: routine.title, category: '', status: done ? 'completed' : 'deleted', type: 'routine', day });
+  state.routines = state.routines.filter(item => item.id !== id);
+  save(ROUTINE_STORAGE_KEY, state.routines); render();
+}
 
-$('#task-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const title = $('#task-input').value.trim();
-  const category = $('#task-category').value;
-  if (!title || !category) return;
-  state.tasks.unshift({ id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, title, dueDate: $('#task-date').value, category, done: false, createdAt: new Date().toISOString() });
-  $('#task-input').value = ''; $('#task-date').value = '';
-  state.filter = 'all'; persistAndRender(); $('#task-input').focus();
-});
+$('#task-form').addEventListener('submit', event => { event.preventDefault(); const title = $('#task-input').value.trim(), category = $('#task-category').value; if (!title || !category) return; state.tasks.unshift({ id: makeId(), title, dueDate: $('#task-date').value, category, done: false, createdAt: new Date().toISOString() }); $('#task-input').value = ''; $('#task-date').value = ''; state.filter = 'all'; persistAndRender(); $('#task-input').focus(); });
 document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => { state.filter = button.dataset.filter; render(); }));
 $('#category-filter').addEventListener('change', event => { state.categoryFilter = event.target.value; render(); });
-$('#category-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const input = $('#category-name');
-  const added = addCategory(input.value);
-  if (added) input.value = '';
-  else input.setCustomValidity('同じ名前のカテゴリがあるか、入力が空です。');
-  if (!added) input.reportValidity();
-});
+$('#category-form').addEventListener('submit', event => { event.preventDefault(); const input = $('#category-name'), added = addCategory(input.value); if (added) input.value = ''; else { input.setCustomValidity('同じ名前のカテゴリがあるか、入力が空です。'); input.reportValidity(); } });
 $('#category-name').addEventListener('input', event => event.target.setCustomValidity(''));
-$('#clear-completed').addEventListener('click', () => { state.tasks = state.tasks.filter(task => !task.done); persistAndRender(); });
-const now = new Date();
-$('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(now).toUpperCase();
+$('#routine-form').addEventListener('submit', event => { event.preventDefault(); const input = $('#routine-name'), title = input.value.trim(); if (!title || state.routines.some(item => item.title.toLocaleLowerCase() === title.toLocaleLowerCase())) { input.setCustomValidity('同じ名前のルーティンがあるか、入力が空です。'); input.reportValidity(); return; } input.setCustomValidity(''); state.routines.push({ id: makeId(), title }); save(ROUTINE_STORAGE_KEY, state.routines); input.value = ''; render(); });
+$('#routine-name').addEventListener('input', event => event.target.setCustomValidity(''));
+$('#clear-completed').addEventListener('click', () => { state.tasks = state.tasks.filter(task => !task.done); const day = today(), checks = state.routineChecks[day] || {}; state.routines.forEach(item => { if (checks[item.id]) { checks[item.id] = false; removeRecord(item.id, 'routine', day); } }); state.routineChecks[day] = checks; save(ROUTINE_CHECKS_KEY, state.routineChecks); persistAndRender(); });
+document.querySelectorAll('.manager-tab').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.manager-tab').forEach(item => { const selected = item === tab; item.classList.toggle('active', selected); item.setAttribute('aria-selected', String(selected)); }); document.querySelectorAll('.manager-panel').forEach(panel => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); }); }));
+
+rolloverIfNeeded();
+const now = new Date(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(now).toUpperCase();
 render();
+function checkDayChange() { if (localStorage.getItem(ACTIVE_DAY_KEY) !== today()) { rolloverIfNeeded(); render(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date()).toUpperCase(); } }
+window.addEventListener('focus', checkDayChange); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDayChange(); }); setInterval(checkDayChange, 60000);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
