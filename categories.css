@@ -389,6 +389,16 @@ footer { font-size: 12px; }
 /* タスクを先に見せ、追加操作はリストの後に置く */
 .task-progress { margin-top: 20px; }
 .task-composer { margin-top: 16px; }
+.welcome #today-label {
+  margin-bottom: 12px;
+  color: #687b67;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 540px) {
+  .welcome #today-label { font-size: 13px; }
+}
 
 /* カテゴリ名入力欄のスマホ自動ズーム対策を明示 */
 @media screen and (max-width: 1024px) {
