@@ -23,13 +23,28 @@
       <p class="subtitle">今日の自分にちょうどいいペースで。</p>
     </section>
 
-    <section class="progress-card" aria-label="今日の進捗">
+    <section class="tasks-section">
+      <div class="section-heading"><div><p class="eyebrow">YOUR LIST</p><h2>タスク <span id="task-total">0</span></h2></div>
+        <button id="clear-completed" class="text-button" type="button" hidden>完了を削除</button>
+      </div>
+      <nav class="filters" aria-label="タスクの絞り込み">
+        <button class="filter active" data-filter="all" type="button">すべて <span id="count-all">0</span></button>
+        <button class="filter" data-filter="active" type="button">未完了 <span id="count-active">0</span></button>
+        <button class="filter" data-filter="completed" type="button">完了 <span id="count-completed">0</span></button>
+      </nav>
+
+      <div class="category-filter-row"><label for="category-filter">カテゴリで絞り込み</label><select id="category-filter"></select></div>
+      <ul class="task-list" id="task-list" aria-live="polite"></ul>
+      <div class="empty-state" id="empty-state"><span class="empty-icon">✳</span><p id="empty-title">リストはまだ空です</p><span id="empty-copy">思いついたことを追加してみましょう。</span></div>
+    </section>
+
+    <section class="progress-card task-progress" aria-label="今日の進捗">
       <div class="progress-copy"><span>今日の進捗</span><strong id="progress-count">0 / 0 完了</strong></div>
       <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       <p id="progress-message">まずは、今日やることをひとつ書いてみましょう。</p>
     </section>
 
-    <section class="composer" aria-label="タスクを追加">
+    <section class="composer task-composer" aria-label="タスクを追加">
       <form id="task-form">
         <div class="task-entry-row">
           <label class="sr-only" for="task-input">新しいタスク</label>
@@ -44,37 +59,22 @@
       </form>
     </section>
 
-    <section class="tasks-section">
-      <div class="section-heading"><div><p class="eyebrow">YOUR LIST</p><h2>タスク <span id="task-total">0</span></h2></div>
-        <button id="clear-completed" class="text-button" type="button" hidden>完了を削除</button>
-      </div>
-      <nav class="filters" aria-label="タスクの絞り込み">
-        <button class="filter active" data-filter="all" type="button">すべて <span id="count-all">0</span></button>
-        <button class="filter" data-filter="active" type="button">未完了 <span id="count-active">0</span></button>
-        <button class="filter" data-filter="completed" type="button">完了 <span id="count-completed">0</span></button>
-      </nav>
-
-      <section class="category-manager" aria-labelledby="category-manager-title">
-        <div class="category-manager-heading">
-          <div>
-            <p class="category-manager-kicker">CATEGORIES</p>
-            <h3 id="category-manager-title">カテゴリ管理</h3>
-            <p class="category-manager-description">タスクを整理するカテゴリを追加・削除できます。</p>
-          </div>
-          <span class="category-manager-icon" aria-hidden="true">▦</span>
+    <section class="category-manager" aria-labelledby="category-manager-title">
+      <div class="category-manager-heading">
+        <div>
+          <p class="category-manager-kicker">CATEGORIES</p>
+          <h3 id="category-manager-title">カテゴリ管理</h3>
+          <p class="category-manager-description">タスクを整理するカテゴリを追加・削除できます。</p>
         </div>
-        <form id="category-form" class="category-form">
-          <label class="sr-only" for="category-name">新しいカテゴリ名</label>
-          <input id="category-name" maxlength="24" placeholder="例：仕事、勉強" autocomplete="off" required>
-          <button type="submit"><span aria-hidden="true">＋</span> 追加</button>
-        </form>
-        <ul id="category-list" class="category-list" aria-label="登録済みカテゴリ"></ul>
-        <p class="category-manager-note">カテゴリを削除すると、そのカテゴリのタスクは未分類になります。</p>
-      </section>
-
-      <div class="category-filter-row"><label for="category-filter">カテゴリで絞り込み</label><select id="category-filter"></select></div>
-      <ul class="task-list" id="task-list" aria-live="polite"></ul>
-      <div class="empty-state" id="empty-state"><span class="empty-icon">✳</span><p id="empty-title">リストはまだ空です</p><span id="empty-copy">思いついたことを追加してみましょう。</span></div>
+        <span class="category-manager-icon" aria-hidden="true">▦</span>
+      </div>
+      <form id="category-form" class="category-form">
+        <label class="sr-only" for="category-name">新しいカテゴリ名</label>
+        <input id="category-name" maxlength="24" placeholder="例：仕事、勉強" autocomplete="off" required>
+        <button type="submit"><span aria-hidden="true">＋</span> 追加</button>
+      </form>
+      <ul id="category-list" class="category-list" aria-label="登録済みカテゴリ"></ul>
+      <p class="category-manager-note">カテゴリを削除すると、そのカテゴリのタスクは未分類になります。</p>
     </section>
 
     <footer><span>小さく始めて、ひとつずつ。</span><span>motto <b>·</b> v1</span></footer>
