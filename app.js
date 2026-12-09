@@ -12,7 +12,7 @@ const DEFAULT_CATEGORIES = [
 const today = () => localDayKey(new Date());
 const state = {
   tasks: loadArray(STORAGE_KEY), categories: loadCategories(), history: loadArray(HISTORY_STORAGE_KEY),
-  routines: loadArray(ROUTINE_STORAGE_KEY), routineChecks: loadObject(ROUTINE_CHECKS_KEY),
+  routines: loadArray(ROUTINE_STORAGE_KEY).map(item => ({ ...item, frequency: item.frequency || 'daily', startDate: item.startDate || today() })), routineChecks: loadObject(ROUTINE_CHECKS_KEY),
   dailyStats: loadObject(DAILY_STATS_KEY), filter: 'all', categoryFilter: 'all'
 };
 const $ = selector => document.querySelector(selector);
@@ -29,6 +29,26 @@ function loadCategories() {
 }
 function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 function localDayKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+function dayOrdinal(day) { const [year, month, date] = day.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, date) / 86400000); }
+function routineDueOn(routine, day) {
+  const start = routine.startDate || today();
+  if (day < start) return false;
+  if (routine.frequency === 'weekly') return (dayOrdinal(day) - dayOrdinal(start)) % 7 === 0;
+  if (routine.frequency === 'monthly') {
+    const [year, month, date] = start.split('-').map(Number), [checkYear, checkMonth] = day.split('-').map(Number);
+    if ((checkYear - year) * 12 + checkMonth - month < 0) return false;
+    const dueDate = Math.min(date, new Date(checkYear, checkMonth, 0).getDate());
+    return Number(day.slice(-2)) === dueDate;
+  }
+  if (routine.frequency === 'custom') return (dayOrdinal(day) - dayOrdinal(start)) % Math.max(1, Number(routine.intervalDays) || 1) === 0;
+  return true;
+}
+function routineFrequencyLabel(routine) {
+  if (routine.frequency === 'weekly') return '1週間ごと';
+  if (routine.frequency === 'monthly') return '1か月ごと';
+  if (routine.frequency === 'custom') return `${routine.intervalDays || 1}日ごと`;
+  return '毎日';
+}
 function categoryName(id) { return state.categories.find(item => item.id === id)?.name || '未分類'; }
 function makeId() { return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 function addRecord({ id, title, category, dueDate = '', status, type = 'task', day = today() }) {
@@ -43,7 +63,7 @@ function removeRecord(id, type = 'task', day = today()) {
 }
 function dayCounts(day) {
   const tasks = state.tasks;
-  const routines = state.routines;
+  const routines = state.routines.filter(item => routineDueOn(item, day));
   const checks = state.routineChecks[day] || {};
   return { total: tasks.length + routines.length, completed: tasks.filter(item => item.done).length + routines.filter(item => checks[item.id]).length };
 }
@@ -56,7 +76,7 @@ function rolloverIfNeeded() {
   state.dailyStats[previousDay] = counts;
   state.tasks.forEach(task => addRecord({ ...task, status: task.done ? 'completed' : 'unfinished', day: previousDay }));
   const checks = state.routineChecks[previousDay] || {};
-  state.routines.forEach(routine => addRecord({ id: routine.id, title: routine.title, category: '', status: checks[routine.id] ? 'completed' : 'unfinished', type: 'routine', day: previousDay }));
+  state.routines.filter(item => routineDueOn(item, previousDay)).forEach(routine => addRecord({ id: routine.id, title: routine.title, category: '', status: checks[routine.id] ? 'completed' : 'unfinished', type: 'routine', day: previousDay }));
   state.tasks = [];
   state.routineChecks[currentDay] ||= {};
   localStorage.setItem(ACTIVE_DAY_KEY, currentDay);
@@ -86,10 +106,10 @@ function renderCategoryControls() {
 function renderRoutines() {
   const list = $('#routine-list'); list.replaceChildren();
   state.routines.forEach(routine => {
-    const row = document.createElement('li'), name = document.createElement('span'), remove = document.createElement('button');
-    name.textContent = routine.title; remove.type = 'button'; remove.className = 'category-remove'; remove.textContent = '削除';
+    const row = document.createElement('li'), info = document.createElement('span'), name = document.createElement('span'), frequency = document.createElement('small'), remove = document.createElement('button');
+    info.className = 'routine-manager-info'; name.className = 'routine-manager-name'; frequency.className = 'routine-frequency'; name.textContent = routine.title; frequency.textContent = routineFrequencyLabel(routine); info.append(name, frequency); remove.type = 'button'; remove.className = 'category-remove'; remove.textContent = '削除';
     remove.setAttribute('aria-label', `${routine.title}を削除`); remove.addEventListener('click', () => deleteRoutine(routine.id));
-    row.append(name, remove); list.append(row);
+    row.append(info, remove); list.append(row);
   });
 }
 function addCategory(name) {
@@ -125,10 +145,11 @@ function makeTaskRow({ id, title, done, category, dueDate, routine = false }) {
 function render() {
   renderCategoryControls(); renderRoutines();
   const list = $('#task-list'), checks = state.routineChecks[today()] || {};
-  const completed = state.tasks.filter(task => task.done).length + state.routines.filter(item => checks[item.id]).length;
-  const total = state.tasks.length + state.routines.length, active = total - completed;
+  const dueRoutines = state.routines.filter(item => routineDueOn(item, today()));
+  const completed = state.tasks.filter(task => task.done).length + dueRoutines.filter(item => checks[item.id]).length;
+  const total = state.tasks.length + dueRoutines.length, active = total - completed;
   const visibleTasks = state.tasks.filter(task => (state.filter === 'all' || (state.filter === 'active' ? !task.done : task.done)) && (state.categoryFilter === 'all' || (task.category || '') === state.categoryFilter));
-  const visibleRoutines = state.routines.filter(item => state.filter === 'all' || (state.filter === 'active' ? !checks[item.id] : checks[item.id]));
+  const visibleRoutines = dueRoutines.filter(item => state.filter === 'all' || (state.filter === 'active' ? !checks[item.id] : checks[item.id]));
   $('#task-total').textContent = total; $('#count-all').textContent = total; $('#count-active').textContent = active; $('#count-completed').textContent = completed;
   $('#progress-count').textContent = `${completed} / ${total} 完了`; $('#progress-fill').style.width = `${total ? completed / total * 100 : 0}%`;
   $('#progress-message').textContent = total === 0 ? 'まずは、今日やることをひとつ書いてみましょう。' : active === 0 ? 'すべて完了！今日もおつかれさまでした。' : 'ひとつずつ進めていきましょう。';
@@ -180,8 +201,10 @@ document.querySelectorAll('.filter').forEach(button => button.addEventListener('
 $('#category-filter').addEventListener('change', event => { state.categoryFilter = event.target.value; render(); });
 $('#category-form').addEventListener('submit', event => { event.preventDefault(); const input = $('#category-name'), added = addCategory(input.value); if (added) input.value = ''; else { input.setCustomValidity('同じ名前のカテゴリがあるか、入力が空です。'); input.reportValidity(); } });
 $('#category-name').addEventListener('input', event => event.target.setCustomValidity(''));
-$('#routine-form').addEventListener('submit', event => { event.preventDefault(); const input = $('#routine-name'), title = input.value.trim(); if (!title || state.routines.some(item => item.title.toLocaleLowerCase() === title.toLocaleLowerCase())) { input.setCustomValidity('同じ名前のルーティンがあるか、入力が空です。'); input.reportValidity(); return; } input.setCustomValidity(''); state.routines.push({ id: makeId(), title }); save(ROUTINE_STORAGE_KEY, state.routines); input.value = ''; render(); });
+$('#routine-frequency').addEventListener('change', event => { const custom = event.target.value === 'custom'; $('#routine-interval-wrap').hidden = !custom; $('#routine-interval').required = custom; });
+$('#routine-form').addEventListener('submit', event => { event.preventDefault(); const input = $('#routine-name'), title = input.value.trim(), frequency = $('#routine-frequency').value, intervalDays = Number($('#routine-interval').value); if (!title || state.routines.some(item => item.title.toLocaleLowerCase() === title.toLocaleLowerCase())) { input.setCustomValidity('同じ名前のルーティンがあるか、入力が空です。'); input.reportValidity(); return; } if (frequency === 'custom' && (!Number.isInteger(intervalDays) || intervalDays < 1 || intervalDays > 365)) { $('#routine-interval').setCustomValidity('1〜365日の範囲で入力してください。'); $('#routine-interval').reportValidity(); return; } input.setCustomValidity(''); $('#routine-interval').setCustomValidity(''); state.routines.push({ id: makeId(), title, frequency, ...(frequency === 'custom' ? { intervalDays } : {}), startDate: today() }); save(ROUTINE_STORAGE_KEY, state.routines); input.value = ''; render(); });
 $('#routine-name').addEventListener('input', event => event.target.setCustomValidity(''));
+$('#routine-interval').addEventListener('input', event => event.target.setCustomValidity(''));
 $('#clear-completed').addEventListener('click', () => { state.tasks = state.tasks.filter(task => !task.done); const day = today(), checks = state.routineChecks[day] || {}; state.routines.forEach(item => { if (checks[item.id]) { checks[item.id] = false; removeRecord(item.id, 'routine', day); } }); state.routineChecks[day] = checks; save(ROUTINE_CHECKS_KEY, state.routineChecks); persistAndRender(); });
 document.querySelectorAll('.manager-tab').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.manager-tab').forEach(item => { const selected = item === tab; item.classList.toggle('active', selected); item.setAttribute('aria-selected', String(selected)); }); document.querySelectorAll('.manager-panel').forEach(panel => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); }); }));
 

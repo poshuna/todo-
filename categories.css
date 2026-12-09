@@ -475,6 +475,20 @@ footer { font-size: 12px; }
 .manager-panel[hidden] { display: none; }
 .routine-task { border-color: #e0e9dd; background: #fbfdf9; }
 .routine-task .category-tag { background: #eaf3e9; color: #547857; }
+.routine-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; }
+.routine-form #routine-name { grid-column: 1 / -1; }
+.routine-frequency-label { color: #657563; font-size: 12px; }
+.routine-form select, .routine-interval-wrap {
+  min-height: 40px; border: 1px solid #dfe6dc; border-radius: 10px; background: #fff;
+  padding: 8px 10px; color: #536252; font: inherit; font-size: 13px;
+}
+.routine-interval-wrap { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.routine-interval-wrap[hidden] { display: none; }
+.routine-interval-wrap input { width: 64px; border: 0; outline: 0; color: #344333; font: inherit; }
+.routine-form button { min-height: 40px; }
+.routine-manager-info { display: grid; gap: 3px; }
+.routine-manager-name { color: #52614f; }
+.routine-frequency { color: #879183; font-size: 10px; }
 
 /* 過去7日間の完了数グラフ */
 .history-chart {
@@ -489,4 +503,11 @@ footer { font-size: 12px; }
 @media (max-width: 420px) {
   .history-chart { gap: 4px; margin-inline: 8px; padding-inline: 4px; }
   .chart-value, .chart-label { font-size: 9px; }
+}
+@media (max-width: 540px) {
+  .routine-form { grid-template-columns: auto minmax(0, 1fr); }
+  .routine-form #routine-name { grid-column: 1 / -1; }
+  .routine-form button { grid-column: 1 / -1; }
+  .routine-form select { min-width: 0; width: 100%; }
+  .routine-interval-wrap { grid-column: 1 / -1; justify-content: space-between; }
 }

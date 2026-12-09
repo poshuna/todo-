@@ -88,17 +88,27 @@
           <div>
             <p class="category-manager-kicker">DAILY ROUTINES</p>
             <h3>毎日のルーティン</h3>
-            <p class="category-manager-description">毎日くり返すタスクを登録できます。今日の分はタスク一覧の一番上に表示します。</p>
+            <p class="category-manager-description">繰り返す間隔を選んで登録できます。今日が予定日のルーティンはタスク一覧の一番上に表示します。</p>
           </div>
           <span class="category-manager-icon" aria-hidden="true">↻</span>
         </div>
-        <form id="routine-form" class="category-form">
+        <form id="routine-form" class="category-form routine-form">
           <label class="sr-only" for="routine-name">新しいルーティン名</label>
           <input id="routine-name" maxlength="120" placeholder="例：ストレッチをする" autocomplete="off" required>
+          <label class="routine-frequency-label" for="routine-frequency">繰り返し</label>
+          <select id="routine-frequency" aria-label="繰り返す間隔">
+            <option value="daily">毎日</option>
+            <option value="weekly">1週間ごと</option>
+            <option value="monthly">1か月ごと</option>
+            <option value="custom">日数を指定</option>
+          </select>
+          <label id="routine-interval-wrap" class="routine-interval-wrap" for="routine-interval" hidden>日ごと
+            <input id="routine-interval" type="number" min="1" max="365" value="2" inputmode="numeric" aria-label="何日ごとに繰り返すか">
+          </label>
           <button type="submit"><span aria-hidden="true">＋</span> 追加</button>
         </form>
         <ul id="routine-list" class="category-list" aria-label="登録済みルーティン"></ul>
-        <p class="category-manager-note">ルーティンは毎朝未完了に戻り、前日の状態は記録に残ります。</p>
+        <p class="category-manager-note">予定日の朝に未完了の状態で表示され、前日の実施状況は記録に残ります。</p>
       </div>
     </section>
 
