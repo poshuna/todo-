@@ -517,7 +517,9 @@ footer { font-size: 12px; }
 .year-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch; margin-bottom: 10px; }
 .year-month { display: grid; gap: 7px; min-height: 83px; padding: 10px; border: 1px solid #e5ebe2; border-radius: 10px; background: #fff; color: #586955; text-align: left; font: inherit; font-size: 11px; cursor: pointer; }
 .year-month:disabled { opacity: .45; cursor: default; }
+.year-month-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .year-month strong { color: #40533f; font-size: 14px; }
+.year-month-percent { color: #477859; font-size: 14px; font-weight: 700; }
 .year-month-track { height: 6px; overflow: hidden; border-radius: 99px; background: #edf1eb; }
 .year-month-track i { display: block; height: 100%; border-radius: inherit; background: #5a8968; }
 .history-selection-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 16px 8px; color: #546652; font-size: 12px; }

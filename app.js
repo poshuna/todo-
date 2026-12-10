@@ -296,8 +296,10 @@ function renderHistoryCalendar() {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'year-month';
     const title = document.createElement('strong'); title.textContent = `${index + 1}月`; const days = new Date(year, index + 1, 0).getDate(); let total = 0, completed = 0;
     for (let d = 1; d <= days; d++) { const key = localDayKey(new Date(year, index, d)); if (key <= today()) { const stats = statsForDay(key); total += stats.total; completed += stats.completed; } }
+    const percent = document.createElement('span'); percent.className = 'year-month-percent'; percent.textContent = total ? `${Math.round(completed / total * 100)}%` : '—';
+    const heading = document.createElement('span'); heading.className = 'year-month-heading'; heading.append(title, percent);
     const metric = document.createElement('span'); metric.textContent = total ? `${completed} / ${total} 完了` : '記録なし';
-    const track = document.createElement('span'); track.className = 'year-month-track'; const fill = document.createElement('i'); fill.style.width = `${total ? completed / total * 100 : 0}%`; track.append(fill); button.append(title, metric, track);
+    const track = document.createElement('span'); track.className = 'year-month-track'; const fill = document.createElement('i'); fill.style.width = `${total ? completed / total * 100 : 0}%`; track.append(fill); button.append(heading, metric, track);
     button.disabled = year > new Date().getFullYear() || (year === new Date().getFullYear() && index > new Date().getMonth());
     button.addEventListener('click', () => { state.historyView = 'month'; state.historyAnchor = new Date(year, index, 1); state.selectedHistoryDay = ''; renderHistory(); }); chart.append(button);
   }
