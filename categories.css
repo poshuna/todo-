@@ -548,3 +548,7 @@ body { background-image: none !important; }
 @media (max-width: 540px) {
   .category-form .color-picker { grid-template-columns: repeat(8, 25px); }
 }
+
+/* ヘッダーのアイコンと日付の間隔を詰める */
+.welcome { margin-top: 38px !important; }
+@media (max-width: 540px) { .welcome { margin-top: 30px !important; } }
