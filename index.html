@@ -133,6 +133,29 @@
       </details>
     </section>
 
+    <section class="theme-panel" aria-labelledby="theme-title">
+      <div class="theme-heading">
+        <p class="category-manager-kicker">APPEARANCE</p>
+        <h2 id="theme-title">テーマカラー</h2>
+        <p>アプリ全体のアクセントカラーを選べます。</p>
+      </div>
+      <div class="theme-presets" role="group" aria-label="定番カラー">
+        <button type="button" class="theme-preset" data-theme-color="#477859" aria-label="グリーン" aria-pressed="false"><i></i><span>緑</span></button>
+        <button type="button" class="theme-preset" data-theme-color="#477FAB" aria-label="ブルー" aria-pressed="false"><i></i><span>青</span></button>
+        <button type="button" class="theme-preset" data-theme-color="#8065A8" aria-label="パープル" aria-pressed="false"><i></i><span>紫</span></button>
+        <button type="button" class="theme-preset" data-theme-color="#BD6285" aria-label="ピンク" aria-pressed="false"><i></i><span>ピンク</span></button>
+        <button type="button" class="theme-preset" data-theme-color="#C17A35" aria-label="オレンジ" aria-pressed="false"><i></i><span>橙</span></button>
+        <button type="button" class="theme-preset" data-theme-color="#B95C57" aria-label="レッド" aria-pressed="false"><i></i><span>赤</span></button>
+        <button type="button" class="theme-preset" data-theme-color="#348B83" aria-label="ティール" aria-pressed="false"><i></i><span>青緑</span></button>
+        <button type="button" class="theme-preset" data-theme-color="#58616C" aria-label="グレー" aria-pressed="false"><i></i><span>灰</span></button>
+      </div>
+      <div class="theme-custom-setting">
+        <label for="theme-color">さらに細かく設定</label>
+        <input id="theme-color" type="color" value="#477859" aria-label="テーマカラーを細かく設定">
+        <button id="theme-reset" type="button">初期色に戻す</button>
+      </div>
+    </section>
+
     <footer><span>小さく始めて、ひとつずつ。</span><span>motto <b>·</b> v1</span></footer>
   </main>
   <script src="app.js" defer></script>

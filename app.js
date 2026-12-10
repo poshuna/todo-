@@ -5,6 +5,8 @@ const ROUTINE_STORAGE_KEY = 'motto.routines.v1';
 const ROUTINE_CHECKS_KEY = 'motto.routineChecks.v1';
 const DAILY_STATS_KEY = 'motto.dailyStats.v1';
 const ACTIVE_DAY_KEY = 'motto.activeDay.v1';
+const THEME_COLOR_KEY = 'motto.themeColor.v1';
+const DEFAULT_THEME_COLOR = '#477859';
 const DEFAULT_CATEGORIES = [
   { id: 'work', name: '仕事', color: 'sage' }, { id: 'study', name: '勉強', color: 'lavender' }, { id: 'home', name: '家事', color: 'peach' },
   { id: 'shopping', name: '買い物', color: 'rose' }, { id: 'other', name: 'その他', color: 'sky' }
@@ -72,6 +74,24 @@ function loadCategories() {
 }
 function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 function localDayKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+function applyThemeColor(hex, persist = false) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) hex = DEFAULT_THEME_COLOR;
+  const rgb = [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16));
+  const shade = factor => `#${rgb.map(value => Math.round(value * factor).toString(16).padStart(2, '0')).join('')}`;
+  const tint = amount => `#${rgb.map(value => Math.round(value + (255 - value) * amount).toString(16).padStart(2, '0')).join('')}`;
+  const luminance = rgb.map(value => { const c = value / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  const root = document.documentElement;
+  root.style.setProperty('--green', hex); root.style.setProperty('--green-dark', shade(.72)); root.style.setProperty('--green-foreground', luminance > .48 ? '#263229' : '#ffffff'); root.style.setProperty('--green-foreground-soft', luminance > .48 ? '#566158' : '#e2eee1');
+  root.style.setProperty('--theme-fill', hex); root.style.setProperty('--theme-soft', tint(.88)); root.style.setProperty('--theme-pale', tint(.95));
+  const picker = $('#theme-color'); if (picker) picker.value = hex;
+  document.querySelectorAll('.theme-preset').forEach(button => {
+    button.style.setProperty('--preset-color', button.dataset.themeColor);
+    const selected = button.dataset.themeColor.toLowerCase() === hex.toLowerCase();
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', hex);
+  if (persist) localStorage.setItem(THEME_COLOR_KEY, hex);
+}
 function dayOrdinal(day) { const [year, month, date] = day.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, date) / 86400000); }
 function routineDueOn(routine, day) {
   const start = routine.startDate || today();
@@ -347,7 +367,11 @@ $('#routine-name').addEventListener('input', event => event.target.setCustomVali
 $('#routine-interval').addEventListener('input', event => event.target.setCustomValidity(''));
 $('#clear-completed').addEventListener('click', () => { state.tasks = state.tasks.filter(task => !task.done); const day = today(), checks = state.routineChecks[day] || {}; state.routines.forEach(item => { if (checks[item.id]) { checks[item.id] = false; removeRecord(item.id, 'routine', day); } }); state.routineChecks[day] = checks; save(ROUTINE_CHECKS_KEY, state.routineChecks); persistAndRender(); });
 document.querySelectorAll('.manager-tab').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.manager-tab').forEach(item => { const selected = item === tab; item.classList.toggle('active', selected); item.setAttribute('aria-selected', String(selected)); }); document.querySelectorAll('.manager-panel').forEach(panel => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); }); }));
+$('#theme-color').addEventListener('input', event => applyThemeColor(event.target.value, true));
+document.querySelectorAll('.theme-preset').forEach(button => button.addEventListener('click', () => applyThemeColor(button.dataset.themeColor, true)));
+$('#theme-reset').addEventListener('click', () => applyThemeColor(DEFAULT_THEME_COLOR, true));
 
+applyThemeColor(localStorage.getItem(THEME_COLOR_KEY) || DEFAULT_THEME_COLOR);
 rolloverIfNeeded();
 clearLiveCompletionRecords();
 const now = new Date(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(now).toUpperCase(); renderDailyQuote();

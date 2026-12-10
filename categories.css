@@ -526,6 +526,34 @@ footer { font-size: 12px; }
 .history-selection-heading button { border: 0; background: transparent; color: #477859; font: inherit; font-size: 11px; cursor: pointer; }
 .history-period-empty { margin: 0; padding: 0 16px 12px; color: #879183; font-size: 11px; }
 .history-period-tab:focus-visible, .history-period-nav button:focus-visible, .calendar-day:focus-visible, .year-month:focus-visible { outline: 3px solid #47785940; outline-offset: 2px; }
+
+/* ユーザーが選んだテーマカラーをアプリ全体のアクセントに適用 */
+.brand-mark, .progress-card, .add-button, .composer .add-button, .category-form button,
+.manager-tab.active, .history-period-tab.active { background-color: var(--green); color: var(--green-foreground, #fff); }
+.progress-card > p { color: var(--green-foreground-soft, #e2eee1); }
+.add-button:hover, .composer .add-button:hover, .category-form button:hover { background-color: var(--green-dark); }
+.category-manager-icon, .history-period-nav button, .history-selection-heading button,
+.year-month-percent, .text-button { color: var(--green); }
+.manager-tab.active, .history-period-tab.active { border-color: var(--green); }
+.calendar-day { background: linear-gradient(to top, var(--theme-fill, #8dbb96) 0%, var(--theme-fill, #8dbb96) var(--completion-fill, 0%), #f5f7f3 var(--completion-fill, 0%), #f5f7f3 100%); }
+.history-task-done, .year-month-track i, .chart-bar span { background-color: var(--theme-fill, #8dbb96); }
+.theme-panel { margin: 12px 0 8px; padding: 16px; border: 1px solid #e3e9df; border-radius: 15px; background: #fff; }
+.theme-heading { margin-bottom: 13px; }
+.theme-heading .category-manager-kicker { margin-bottom: 4px; }
+.theme-heading h2 { margin: 0; color: #344333; font-size: 16px; }
+.theme-heading > p:last-child { margin: 5px 0 0; color: #71806f; font-size: 12px; }
+.theme-presets { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+.theme-preset { display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 8px 3px; border: 1px solid transparent; border-radius: 10px; background: #fff; color: #657163; font: inherit; font-size: 10px; cursor: pointer; }
+.theme-preset i { width: 25px; height: 25px; border: 2px solid #fff; border-radius: 50%; background: var(--preset-color); box-shadow: 0 0 0 1px #dfe5dc; }
+.theme-preset[aria-pressed="true"] { border-color: var(--green); background: var(--theme-pale, #f5f8f5); color: var(--green-dark); font-weight: 700; }
+.theme-preset[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--preset-color); }
+.theme-custom-setting { display: flex; align-items: center; gap: 10px; margin-top: 13px; padding-top: 12px; border-top: 1px solid #edf0eb; color: #536252; font-size: 12px; }
+.theme-custom-setting label { flex: 1; }
+.theme-custom-setting input[type="color"] { width: 40px; height: 34px; padding: 2px; border: 1px solid #dfe6dc; border-radius: 8px; background: #fff; cursor: pointer; }
+.theme-custom-setting button { border: 0; border-radius: 7px; background: var(--theme-soft, #eaf3eb); color: var(--green-dark); padding: 8px 10px; font: inherit; font-size: 11px; cursor: pointer; }
+.theme-preset:focus-visible, .theme-custom-setting input:focus-visible, .theme-custom-setting button:focus-visible { outline: 3px solid #47785940; outline-offset: 2px; }
+@media (max-width: 540px) { .theme-panel { padding: 14px; } .theme-presets { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } }
+@media (max-width: 420px) { .theme-custom-setting { gap: 7px; font-size: 11px; } .theme-custom-setting button { padding-inline: 7px; } }
 .chart-day { display: grid; min-width: 0; grid-template-rows: auto 76px auto; gap: 5px; justify-items: center; }
 .chart-value, .chart-label { color: #7c8978; font-size: 10px; white-space: nowrap; }
 .chart-bar { display: flex; width: min(24px, 72%); height: 100%; align-items: end; overflow: hidden; border-radius: 7px; background: #edf1eb; }
