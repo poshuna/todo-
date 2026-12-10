@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f4">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="毎日のやることを、すっきり整理するToDoリスト。">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
@@ -77,6 +77,8 @@
         <form id="category-form" class="category-form">
           <label class="sr-only" for="category-name">新しいカテゴリ名</label>
           <input id="category-name" maxlength="24" placeholder="例：仕事、勉強" autocomplete="off" required>
+          <span class="color-picker-title">色を選択</span>
+          <div id="category-color-picker" class="color-picker" role="radiogroup" aria-label="カテゴリの色"></div>
           <button type="submit"><span aria-hidden="true">＋</span> 追加</button>
         </form>
         <ul id="category-list" class="category-list" aria-label="登録済みカテゴリ"></ul>
@@ -105,6 +107,8 @@
           <label id="routine-interval-wrap" class="routine-interval-wrap" for="routine-interval" hidden>日ごと
             <input id="routine-interval" type="number" min="1" max="365" value="2" inputmode="numeric" aria-label="何日ごとに繰り返すか">
           </label>
+          <span class="color-picker-title">色を選択</span>
+          <div id="routine-color-picker" class="color-picker" role="radiogroup" aria-label="ルーティンの色"></div>
           <button type="submit"><span aria-hidden="true">＋</span> 追加</button>
         </form>
         <ul id="routine-list" class="category-list" aria-label="登録済みルーティン"></ul>

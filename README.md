@@ -8,13 +8,14 @@
 - 毎日のタスク一覧と、完了・未完了・削除を日付ごとに残す記録
 - 過去7日間の完了状況グラフ
 - カテゴリの追加・削除とカテゴリ別の絞り込み
+- カテゴリとルーティンに、文字が読みやすい15色の淡い色を設定
 - 毎日・1週間ごと・1か月ごと・指定日数ごとのルーティンを登録し、予定日にタスク一覧の一番上で完了管理
 - スマホ画面とホーム画面追加に対応
 - 公開後のオフライン用画面キャッシュ
 
 ## 公開
 
-Vercelでこのフォルダを静的サイトとして公開できます。GitHubへアップロードするファイルは `index.html`、`app.js`、`categories.css`、`sw.js` に加え、初回公開時は `styles.css`、`manifest.webmanifest` も含めます。変更をGitHubへcommitすると、接続済みのVercelが再公開します。
+Vercelでこのフォルダを静的サイトとして公開できます。画面や色を更新したときは `index.html`、`app.js`、`categories.css`、`sw.js`、`manifest.webmanifest` をGitHubへアップロードしてください。初回公開時は `styles.css` も含めます。変更をGitHubへcommitすると、接続済みのVercelが再公開します。
 
 ## 保存場所と注意
 
