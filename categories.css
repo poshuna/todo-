@@ -452,7 +452,9 @@ footer { font-size: 12px; }
   border-top: 1px solid #f1f3ef;
 }
 .history-task-title { color: #3b4639; font-size: 12px; overflow-wrap: anywhere; }
-.history-task-done .history-task-title { color: #929b90; text-decoration: line-through; }
+.history-task-done { background: #8dbb96; }
+.history-task-done .history-task-title { color: #38523b; text-decoration: none; }
+.history-task:not(.history-task-done) { background: #fff; }
 .history-task-details { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; color: #879183; font-size: 10px; }
 .history-task-status { border-radius: 6px; background: #eff4ed; color: #5f805e; padding: 3px 7px; }
 .history-task:not(.history-task-done) .history-task-status { background: #f4f1ed; color: #8b7d6c; }
@@ -508,11 +510,10 @@ footer { font-size: 12px; }
 .month-calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; align-items: stretch; margin-bottom: 10px; padding: 9px; }
 .calendar-weekday { padding: 2px 0; color: #879183; text-align: center; font-size: 10px; }
 .calendar-spacer { min-height: 45px; }
-.calendar-day { display: grid; min-width: 0; min-height: 47px; align-content: center; justify-items: center; gap: 2px; border: 1px solid #edf0eb; border-radius: 8px; background: linear-gradient(to top, #b9d7bf 0%, #b9d7bf var(--completion-fill, 0%), #f5f7f3 var(--completion-fill, 0%), #f5f7f3 100%); color: #40533f; font: inherit; cursor: pointer; }
-.calendar-day small { color: #627361; font-size: 8px; }
+.calendar-day { display: grid; min-width: 0; min-height: 47px; align-content: center; justify-items: center; gap: 2px; border: 1px solid #edf0eb; border-radius: 8px; background: linear-gradient(to top, #8dbb96 0%, #8dbb96 var(--completion-fill, 0%), #f5f7f3 var(--completion-fill, 0%), #f5f7f3 100%); color: #40533f; font: inherit; cursor: pointer; }
+.calendar-day small { color: #465d49; font-size: 8px; white-space: nowrap; }
 .calendar-day.selected { outline: 2px solid #477859; outline-offset: 1px; }
 .calendar-day.future { background: #fff; color: #c2c8bf; cursor: default; }
-.calendar-legend { grid-column: 1 / -1; margin: 5px 0 0; color: #879183; font-size: 10px; text-align: right; }
 .year-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch; margin-bottom: 10px; }
 .year-month { display: grid; gap: 7px; min-height: 83px; padding: 10px; border: 1px solid #e5ebe2; border-radius: 10px; background: #fff; color: #586955; text-align: left; font: inherit; font-size: 11px; cursor: pointer; }
 .year-month:disabled { opacity: .45; cursor: default; }

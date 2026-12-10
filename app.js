@@ -146,6 +146,13 @@ function rolloverIfNeeded() {
   save(STORAGE_KEY, state.tasks); save(HISTORY_STORAGE_KEY, state.history);
   save(DAILY_STATS_KEY, state.dailyStats); save(ROUTINE_CHECKS_KEY, state.routineChecks);
 }
+function clearLiveCompletionRecords() {
+  const taskIds = new Set(state.tasks.map(item => item.id));
+  const routineIds = new Set(state.routines.map(item => item.id));
+  const before = state.history.length;
+  state.history = state.history.filter(item => !(item.day === today() && item.status === 'completed' && (item.type === 'routine' ? routineIds.has(item.taskId) : taskIds.has(item.taskId))));
+  if (state.history.length !== before) save(HISTORY_STORAGE_KEY, state.history);
+}
 function persistAndRender() { save(STORAGE_KEY, state.tasks); render(); }
 
 function renderCategoryControls() {
@@ -258,13 +265,13 @@ function renderHistory() {
   if (state.selectedHistoryDay) container.querySelector('.history-day[open]')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 function statsForDay(day) {
-  if (state.dailyStats[day]) return state.dailyStats[day];
-  if (day === today()) return dayCounts(day);
+  if (state.dailyStats[day]) { const stats = state.dailyStats[day]; return { ...stats, unfinished: Math.max(0, stats.total - stats.completed) }; }
+  if (day === today()) { const stats = dayCounts(day); return { ...stats, unfinished: Math.max(0, stats.total - stats.completed) }; }
   const items = state.history.filter(item => (item.day || '') === day);
-  if (!items.length) return { total: 0, completed: 0 };
+  if (!items.length) return { total: 0, completed: 0, unfinished: 0 };
   const unique = new Map(items.map(item => [item.recordId || `${item.type}:${item.taskId || item.title}`, item]));
-  const values = [...unique.values()];
-  return { total: values.length, completed: values.filter(item => item.status === 'completed').length };
+  const values = [...unique.values()].filter(item => item.status !== 'deleted');
+  return { total: values.length, completed: values.filter(item => item.status === 'completed').length, unfinished: values.filter(item => item.status === 'unfinished').length };
 }
 function renderHistoryCalendar() {
   const chart = $('#history-chart'); chart.replaceChildren(); chart.className = 'history-chart';
@@ -279,10 +286,9 @@ function renderHistoryCalendar() {
       const key = localDayKey(new Date(year, month, number)), stats = statsForDay(key), future = key > today();
       const cell = document.createElement('button'); cell.type = 'button'; cell.className = `calendar-day${future ? ' future' : ''}${state.selectedHistoryDay === key ? ' selected' : ''}`;
       const rate = stats.total ? stats.completed / stats.total : 0; cell.style.setProperty('--completion-fill', `${rate * 100}%`);
-      const dateNum = document.createElement('span'); dateNum.textContent = String(number); const count = document.createElement('small'); count.textContent = future || !stats.total ? '' : `${stats.completed}/${stats.total}`; cell.append(dateNum, count);
-      cell.setAttribute('aria-label', `${key}、${stats.total ? `${stats.completed}/${stats.total}件完了` : '記録なし'}`); cell.disabled = future; cell.addEventListener('click', () => { state.selectedHistoryDay = key; renderHistory(); }); chart.append(cell);
+      const dateNum = document.createElement('span'); dateNum.textContent = String(number); const count = document.createElement('small'); count.textContent = future || !stats.total ? '' : `✓${stats.completed} 未${stats.unfinished}`; cell.append(dateNum, count);
+      cell.setAttribute('aria-label', `${key}、${stats.total ? `完了${stats.completed}件、未完了${stats.unfinished}件` : '記録なし'}`); cell.disabled = future; cell.addEventListener('click', () => { state.selectedHistoryDay = key; renderHistory(); }); chart.append(cell);
     }
-    const legend = document.createElement('p'); legend.className = 'calendar-legend'; legend.textContent = '色が濃いほど完了した割合が高い日です'; chart.append(legend);
     return;
   }
   chart.classList.add('year-overview');
@@ -314,11 +320,11 @@ function renderDailyQuote() {
 }
 function updateTask(id, changes) {
   state.tasks = state.tasks.map(task => task.id === id ? { ...task, ...changes } : task); const task = state.tasks.find(item => item.id === id);
-  if (changes.done === true) addRecord({ ...task, status: 'completed' }); if (changes.done === false) removeRecord(id);
+  if (changes.done === false) removeRecord(id);
   persistAndRender();
 }
 function deleteTask(id) { const task = state.tasks.find(item => item.id === id); if (!task) return; addRecord({ ...task, status: task.done ? 'completed' : 'deleted' }); state.tasks = state.tasks.filter(item => item.id !== id); persistAndRender(); }
-function toggleRoutine(id) { const day = today(); state.routineChecks[day] ||= {}; state.routineChecks[day][id] = !state.routineChecks[day][id]; const routine = state.routines.find(item => item.id === id); if (state.routineChecks[day][id]) addRecord({ id, title: routine.title, color: routine.color, status: 'completed', type: 'routine', day }); else removeRecord(id, 'routine', day); save(ROUTINE_CHECKS_KEY, state.routineChecks); render(); }
+function toggleRoutine(id) { const day = today(); state.routineChecks[day] ||= {}; state.routineChecks[day][id] = !state.routineChecks[day][id]; if (!state.routineChecks[day][id]) removeRecord(id, 'routine', day); save(ROUTINE_CHECKS_KEY, state.routineChecks); render(); }
 function deleteRoutine(id) {
   const routine = state.routines.find(item => item.id === id);
   if (!routine || !window.confirm(`「${routine.title}」をルーティンから削除しますか？`)) return;
@@ -341,6 +347,7 @@ $('#clear-completed').addEventListener('click', () => { state.tasks = state.task
 document.querySelectorAll('.manager-tab').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.manager-tab').forEach(item => { const selected = item === tab; item.classList.toggle('active', selected); item.setAttribute('aria-selected', String(selected)); }); document.querySelectorAll('.manager-panel').forEach(panel => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); }); }));
 
 rolloverIfNeeded();
+clearLiveCompletionRecords();
 const now = new Date(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(now).toUpperCase(); renderDailyQuote();
 render();
 function checkDayChange() { if (localStorage.getItem(ACTIVE_DAY_KEY) !== today()) { rolloverIfNeeded(); render(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date()).toUpperCase(); renderDailyQuote(); } }
