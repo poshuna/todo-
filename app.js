@@ -55,7 +55,8 @@ const today = () => localDayKey(new Date());
 const state = {
   tasks: loadArray(STORAGE_KEY), categories: loadCategories(), history: loadArray(HISTORY_STORAGE_KEY),
   routines: loadArray(ROUTINE_STORAGE_KEY).map(item => ({ ...item, frequency: item.frequency || 'daily', startDate: item.startDate || today(), color: item.color || 'sage' })), routineChecks: loadObject(ROUTINE_CHECKS_KEY),
-  dailyStats: loadObject(DAILY_STATS_KEY), filter: 'all', categoryFilter: 'all', categoryColor: 'sage', routineColor: 'sage'
+  dailyStats: loadObject(DAILY_STATS_KEY), filter: 'all', categoryFilter: 'all', categoryColor: 'sage', routineColor: 'sage',
+  historyView: 'week', historyAnchor: new Date(), selectedHistoryDay: ''
 };
 const $ = selector => document.querySelector(selector);
 
@@ -229,22 +230,80 @@ function render() {
 }
 function renderHistory() {
   const container = $('#history-list'); $('#history-count').textContent = `${state.history.length}件`; $('#history-empty').hidden = state.history.length > 0; container.replaceChildren();
+  document.querySelectorAll('.history-period-tab').forEach(button => { const selected = button.dataset.historyView === state.historyView; button.classList.toggle('active', selected); button.setAttribute('aria-pressed', String(selected)); });
+  const anchor = state.historyAnchor, year = anchor.getFullYear(), month = anchor.getMonth();
+  const start = state.historyView === 'week' ? new Date(year, month, anchor.getDate() - 6) : state.historyView === 'month' ? new Date(year, month, 1) : new Date(year, 0, 1);
+  const end = state.historyView === 'week' ? new Date(year, month, anchor.getDate()) : state.historyView === 'month' ? new Date(year, month + 1, 0) : new Date(year, 11, 31);
+  $('#history-period-label').textContent = state.historyView === 'week' ? `${localDayKey(start).slice(5).replace('-', '/')} 〜 ${localDayKey(end).slice(5).replace('-', '/')}` : state.historyView === 'month' ? `${year}年${month + 1}月` : `${year}年`;
+  const next = $('#history-next'); next.disabled = state.historyView === 'week' ? localDayKey(end) >= today() : state.historyView === 'month' ? year === new Date().getFullYear() && month === new Date().getMonth() : year >= new Date().getFullYear();
+  renderHistoryCalendar();
+  let records = [...state.history];
+  if (state.selectedHistoryDay) records = records.filter(item => (item.day || localDayKey(new Date(item.archivedAt || Date.now()))) === state.selectedHistoryDay);
+  else if (state.historyView === 'month') records = records.filter(item => (item.day || '').startsWith(`${year}-${String(month + 1).padStart(2, '0')}`));
+  else if (state.historyView === 'year') records = records.filter(item => (item.day || '').startsWith(`${year}-`));
+  else records = records.filter(item => { const day = item.day || localDayKey(new Date(item.archivedAt || Date.now())); return day >= localDayKey(start) && day <= localDayKey(end); });
+  const selection = $('#history-selection'); selection.replaceChildren();
+  if (state.selectedHistoryDay) { const row = document.createElement('div'); row.className = 'history-selection-heading'; const title = document.createElement('strong'); title.textContent = `${state.selectedHistoryDay.replaceAll('-', '/')} の記録`; const back = document.createElement('button'); back.type = 'button'; back.textContent = '一覧に戻る'; back.addEventListener('click', () => { state.selectedHistoryDay = ''; renderHistory(); }); row.append(title, back); selection.append(row); }
+  if (!state.history.length) $('#history-empty').hidden = false;
+  else if (!records.length) { $('#history-empty').hidden = true; const empty = document.createElement('p'); empty.className = 'history-period-empty'; empty.textContent = state.selectedHistoryDay ? 'この日の記録はありません。' : 'この期間の記録はありません。'; container.append(empty); }
   const groups = new Map();
-  [...state.history].sort((a, b) => (b.day || b.archivedAt || '').localeCompare(a.day || a.archivedAt || '')).forEach(item => { const day = item.day || localDayKey(new Date(item.archivedAt || Date.now())); if (!groups.has(day)) groups.set(day, []); groups.get(day).push(item); });
+  records.sort((a, b) => (b.day || b.archivedAt || '').localeCompare(a.day || a.archivedAt || '')).forEach(item => { const day = item.day || localDayKey(new Date(item.archivedAt || Date.now())); if (!groups.has(day)) groups.set(day, []); groups.get(day).push(item); });
   groups.forEach((items, day) => {
-    const group = document.createElement('details'); group.className = 'history-day'; const summary = document.createElement('summary');
+    const group = document.createElement('details'); group.className = 'history-day'; if (state.selectedHistoryDay === day) group.open = true; const summary = document.createElement('summary');
     summary.textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(`${day}T00:00:00`));
     const list = document.createElement('ul'); list.className = 'history-task-list';
     items.forEach(item => { const row = document.createElement('li'); row.className = `history-task${item.status === 'completed' ? ' history-task-done' : ''}`; const title = document.createElement('span'); title.className = 'history-task-title'; title.textContent = item.title; const details = document.createElement('span'); details.className = 'history-task-details'; const category = document.createElement('span'); category.className = 'history-category'; category.textContent = item.categoryName || (item.type === 'routine' ? 'ルーティン' : '未分類'); if (item.color) colorize(category, item.color); const status = document.createElement('span'); status.className = 'history-task-status'; status.textContent = item.status === 'completed' ? '完了' : item.status === 'deleted' ? '削除' : '未完了'; details.append(category, status); row.append(title, details); list.append(row); });
     group.append(summary, list); container.append(group);
   });
-  renderChart();
+  if (state.selectedHistoryDay) container.querySelector('.history-day[open]')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function statsForDay(day) {
+  if (state.dailyStats[day]) return state.dailyStats[day];
+  if (day === today()) return dayCounts(day);
+  const items = state.history.filter(item => (item.day || '') === day);
+  if (!items.length) return { total: 0, completed: 0 };
+  const unique = new Map(items.map(item => [item.recordId || `${item.type}:${item.taskId || item.title}`, item]));
+  const values = [...unique.values()];
+  return { total: values.length, completed: values.filter(item => item.status === 'completed').length };
+}
+function renderHistoryCalendar() {
+  const chart = $('#history-chart'); chart.replaceChildren(); chart.className = 'history-chart';
+  const anchor = state.historyAnchor, year = anchor.getFullYear(), month = anchor.getMonth();
+  if (state.historyView === 'week') { renderChart(); return; }
+  if (state.historyView === 'month') {
+    chart.classList.add('month-calendar');
+    ['日','月','火','水','木','金','土'].forEach(day => { const label = document.createElement('span'); label.className = 'calendar-weekday'; label.textContent = day; chart.append(label); });
+    const first = new Date(year, month, 1), length = new Date(year, month + 1, 0).getDate();
+    for (let blank = 0; blank < first.getDay(); blank++) { const spacer = document.createElement('span'); spacer.className = 'calendar-spacer'; chart.append(spacer); }
+    for (let number = 1; number <= length; number++) {
+      const key = localDayKey(new Date(year, month, number)), stats = statsForDay(key), future = key > today();
+      const cell = document.createElement('button'); cell.type = 'button'; cell.className = `calendar-day${future ? ' future' : ''}${state.selectedHistoryDay === key ? ' selected' : ''}`;
+      const rate = stats.total ? stats.completed / stats.total : 0; cell.style.setProperty('--completion-fill', `${rate * 100}%`);
+      const dateNum = document.createElement('span'); dateNum.textContent = String(number); const count = document.createElement('small'); count.textContent = future || !stats.total ? '' : `${stats.completed}/${stats.total}`; cell.append(dateNum, count);
+      cell.setAttribute('aria-label', `${key}、${stats.total ? `${stats.completed}/${stats.total}件完了` : '記録なし'}`); cell.disabled = future; cell.addEventListener('click', () => { state.selectedHistoryDay = key; renderHistory(); }); chart.append(cell);
+    }
+    const legend = document.createElement('p'); legend.className = 'calendar-legend'; legend.textContent = '色が濃いほど完了した割合が高い日です'; chart.append(legend);
+    return;
+  }
+  chart.classList.add('year-overview');
+  for (let index = 0; index < 12; index++) {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'year-month';
+    const title = document.createElement('strong'); title.textContent = `${index + 1}月`; const days = new Date(year, index + 1, 0).getDate(); let total = 0, completed = 0;
+    for (let d = 1; d <= days; d++) { const key = localDayKey(new Date(year, index, d)); if (key <= today()) { const stats = statsForDay(key); total += stats.total; completed += stats.completed; } }
+    const metric = document.createElement('span'); metric.textContent = total ? `${completed} / ${total} 完了` : '記録なし';
+    const track = document.createElement('span'); track.className = 'year-month-track'; const fill = document.createElement('i'); fill.style.width = `${total ? completed / total * 100 : 0}%`; track.append(fill); button.append(title, metric, track);
+    button.disabled = year > new Date().getFullYear() || (year === new Date().getFullYear() && index > new Date().getMonth());
+    button.addEventListener('click', () => { state.historyView = 'month'; state.historyAnchor = new Date(year, index, 1); state.selectedHistoryDay = ''; renderHistory(); }); chart.append(button);
+  }
 }
 function renderChart() {
   const chart = $('#history-chart'); chart.replaceChildren();
-  const days = []; for (let offset = 6; offset >= 0; offset--) { const date = new Date(); date.setDate(date.getDate() - offset); const key = localDayKey(date); days.push({ key, date, ...(state.dailyStats[key] || (key === today() ? dayCounts(key) : { total: 0, completed: 0 })) }); }
+  const days = []; for (let offset = 6; offset >= 0; offset--) { const date = new Date(state.historyAnchor); date.setDate(date.getDate() - offset); const key = localDayKey(date); days.push({ key, date, ...statsForDay(key) }); }
   days.forEach(item => { const column = document.createElement('div'); column.className = 'chart-day'; const value = document.createElement('span'); value.className = 'chart-value'; value.textContent = `${item.completed}/${item.total}`; const bar = document.createElement('div'); bar.className = 'chart-bar'; const fill = document.createElement('span'); fill.style.height = `${item.total ? Math.max(6, item.completed / item.total * 100) : 0}%`; bar.append(fill); const label = document.createElement('span'); label.className = 'chart-label'; label.textContent = `${item.date.getMonth() + 1}/${item.date.getDate()}`; column.append(value, bar, label); chart.append(column); });
 }
+document.querySelectorAll('.history-period-tab').forEach(button => button.addEventListener('click', () => { state.historyView = button.dataset.historyView; state.historyAnchor = new Date(); state.selectedHistoryDay = ''; renderHistory(); }));
+$('#history-prev').addEventListener('click', () => { const date = state.historyAnchor; if (state.historyView === 'week') date.setDate(date.getDate() - 7); else if (state.historyView === 'month') { date.setDate(1); date.setMonth(date.getMonth() - 1); } else date.setFullYear(date.getFullYear() - 1); state.selectedHistoryDay = ''; renderHistory(); });
+$('#history-next').addEventListener('click', () => { const date = state.historyAnchor; if (state.historyView === 'week') date.setDate(date.getDate() + 7); else if (state.historyView === 'month') { date.setDate(1); date.setMonth(date.getMonth() + 1); } else date.setFullYear(date.getFullYear() + 1); if (date > new Date()) state.historyAnchor = new Date(); state.selectedHistoryDay = ''; renderHistory(); });
 function renderDailyQuote() {
   const firstDay = dayOrdinal('2026-01-01');
   const offset = dayOrdinal(today()) - firstDay;

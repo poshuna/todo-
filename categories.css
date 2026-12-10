@@ -496,6 +496,33 @@ footer { font-size: 12px; }
   align-items: end; margin: 0 12px 16px; padding: 12px 8px 8px;
   border: 1px solid #edf0eb; border-radius: 12px; background: #fbfcfa;
 }
+.history-period-tabs { display: flex; gap: 7px; margin: 0 12px 10px; }
+.history-period-tab {
+  min-width: 54px; min-height: 36px; border: 1px solid #e0e7dc; border-radius: 9px;
+  background: #fff; color: #6e7b6b; font: inherit; font-size: 12px; cursor: pointer;
+}
+.history-period-tab.active { border-color: #477859; background: #477859; color: #fff; }
+.history-period-nav { display: flex; align-items: center; justify-content: space-between; margin: 0 12px 10px; color: #536451; font-size: 13px; }
+.history-period-nav button { width: 36px; height: 34px; border: 1px solid #e1e8dd; border-radius: 9px; background: #fff; color: #527457; font-size: 23px; line-height: 1; cursor: pointer; }
+.history-period-nav button:disabled { opacity: .35; cursor: default; }
+.month-calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; align-items: stretch; margin-bottom: 10px; padding: 9px; }
+.calendar-weekday { padding: 2px 0; color: #879183; text-align: center; font-size: 10px; }
+.calendar-spacer { min-height: 45px; }
+.calendar-day { display: grid; min-width: 0; min-height: 47px; align-content: center; justify-items: center; gap: 2px; border: 1px solid #edf0eb; border-radius: 8px; background: linear-gradient(to top, #b9d7bf 0%, #b9d7bf var(--completion-fill, 0%), #f5f7f3 var(--completion-fill, 0%), #f5f7f3 100%); color: #40533f; font: inherit; cursor: pointer; }
+.calendar-day small { color: #627361; font-size: 8px; }
+.calendar-day.selected { outline: 2px solid #477859; outline-offset: 1px; }
+.calendar-day.future { background: #fff; color: #c2c8bf; cursor: default; }
+.calendar-legend { grid-column: 1 / -1; margin: 5px 0 0; color: #879183; font-size: 10px; text-align: right; }
+.year-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch; margin-bottom: 10px; }
+.year-month { display: grid; gap: 7px; min-height: 83px; padding: 10px; border: 1px solid #e5ebe2; border-radius: 10px; background: #fff; color: #586955; text-align: left; font: inherit; font-size: 11px; cursor: pointer; }
+.year-month:disabled { opacity: .45; cursor: default; }
+.year-month strong { color: #40533f; font-size: 14px; }
+.year-month-track { height: 6px; overflow: hidden; border-radius: 99px; background: #edf1eb; }
+.year-month-track i { display: block; height: 100%; border-radius: inherit; background: #5a8968; }
+.history-selection-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 16px 8px; color: #546652; font-size: 12px; }
+.history-selection-heading button { border: 0; background: transparent; color: #477859; font: inherit; font-size: 11px; cursor: pointer; }
+.history-period-empty { margin: 0; padding: 0 16px 12px; color: #879183; font-size: 11px; }
+.history-period-tab:focus-visible, .history-period-nav button:focus-visible, .calendar-day:focus-visible, .year-month:focus-visible { outline: 3px solid #47785940; outline-offset: 2px; }
 .chart-day { display: grid; min-width: 0; grid-template-rows: auto 76px auto; gap: 5px; justify-items: center; }
 .chart-value, .chart-label { color: #7c8978; font-size: 10px; white-space: nowrap; }
 .chart-bar { display: flex; width: min(24px, 72%); height: 100%; align-items: end; overflow: hidden; border-radius: 7px; background: #edf1eb; }
