@@ -10,14 +10,14 @@ const DEFAULT_CATEGORIES = [
   { id: 'shopping', name: '買い物', color: 'rose' }, { id: 'other', name: 'その他', color: 'sky' }
 ];
 const PALETTE = [
-  { id: 'rose', label: 'ローズ', bg: '#FCE4EC', text: '#7B4055' }, { id: 'coral', label: 'コーラル', bg: '#FCE5E1', text: '#80483F' },
-  { id: 'peach', label: 'ピーチ', bg: '#FCE9DC', text: '#80543B' }, { id: 'apricot', label: 'アプリコット', bg: '#F9EBD4', text: '#755532' },
-  { id: 'lemon', label: 'レモン', bg: '#F8F1D2', text: '#6F602E' }, { id: 'butter', label: 'バター', bg: '#F5F3D8', text: '#666133' },
-  { id: 'lime', label: 'ライム', bg: '#EDF2D8', text: '#59643A' }, { id: 'pistachio', label: 'ピスタチオ', bg: '#E8F0D9', text: '#4F6340' },
-  { id: 'sage', label: 'セージ', bg: '#E2EEE3', text: '#426148' }, { id: 'mint', label: 'ミント', bg: '#DFF1E9', text: '#3F6657' },
-  { id: 'aqua', label: 'アクア', bg: '#DDF0EE', text: '#3D6662' }, { id: 'ice', label: 'アイスブルー', bg: '#E0EFF2', text: '#40636B' },
-  { id: 'sky', label: 'スカイ', bg: '#E2EDF8', text: '#435F7A' }, { id: 'lavender', label: 'ラベンダー', bg: '#EAE8F7', text: '#555078' },
-  { id: 'lilac', label: 'ライラック', bg: '#F0E5F2', text: '#684F70' }
+  { id: 'rose', label: 'ローズ', tone: 'light', bg: '#FCE4EC', text: '#7B4055' }, { id: 'peach', label: 'ピーチ', tone: 'light', bg: '#FCE9DC', text: '#80543B' },
+  { id: 'lemon', label: 'レモン', tone: 'light', bg: '#F8F1D2', text: '#6F602E' }, { id: 'lime', label: 'ライム', tone: 'light', bg: '#EDF2D8', text: '#59643A' },
+  { id: 'sage', label: 'セージ', tone: 'light', bg: '#E2EEE3', text: '#426148' }, { id: 'aqua', label: 'アクア', tone: 'light', bg: '#DDF0EE', text: '#3D6662' },
+  { id: 'ice', label: 'アイスブルー', tone: 'light', bg: '#E0EFF2', text: '#40636B' }, { id: 'lavender', label: 'ラベンダー', tone: 'light', bg: '#EAE8F7', text: '#555078' },
+  { id: 'coral', label: 'コーラル', tone: 'deep', bg: '#F2A99A', text: '#512D28' }, { id: 'apricot', label: 'アプリコット', tone: 'deep', bg: '#EFB16C', text: '#4C341D' },
+  { id: 'butter', label: 'バター', tone: 'deep', bg: '#E8D05F', text: '#4A4018' }, { id: 'pistachio', label: 'ピスタチオ', tone: 'deep', bg: '#A9C879', text: '#324322' },
+  { id: 'mint', label: 'ミント', tone: 'deep', bg: '#76B99A', text: '#183E30' }, { id: 'sky', label: 'スカイ', tone: 'deep', bg: '#83B8E5', text: '#173B59' },
+  { id: 'lilac', label: 'ライラック', tone: 'deep', bg: '#BA9BD2', text: '#3F2B50' }, { id: 'berry', label: 'ベリー', tone: 'deep', bg: '#C47FA8', text: '#4A263B' }
 ];
 const today = () => localDayKey(new Date());
 const state = {
@@ -65,6 +65,9 @@ function colorize(element, id) { const color = paletteColor(id); element.style.b
 function renderColorPicker(selector, selected, onSelect) {
   const picker = $(selector); picker.replaceChildren();
   PALETTE.forEach(color => {
+    if (color.id === 'rose' || color.id === 'coral') {
+      const heading = document.createElement('span'); heading.className = 'color-tone-label'; heading.setAttribute('aria-hidden', 'true'); heading.textContent = color.tone === 'light' ? '薄め' : '濃いめ'; picker.append(heading);
+    }
     const button = document.createElement('button'); button.type = 'button'; button.className = 'color-swatch'; button.setAttribute('role', 'radio');
     button.setAttribute('aria-label', color.label); button.setAttribute('aria-checked', String(color.id === selected)); button.title = color.label;
     button.style.backgroundColor = color.bg; button.style.setProperty('--swatch-outline', color.text);
@@ -162,12 +165,14 @@ function dateLabel(value) {
 }
 function makeTaskRow({ id, title, done, category, dueDate, routine = false }) {
   const item = document.createElement('li'); item.className = `task-item${done ? ' done' : ''}${routine ? ' routine-task' : ''}`;
+  const fillColor = paletteColor(routine ? state.routines.find(entry => entry.id === id)?.color : state.categories.find(entry => entry.id === category)?.color);
+  item.style.backgroundColor = fillColor.bg; item.style.borderColor = fillColor.text; item.style.color = fillColor.text;
   const check = document.createElement('button'); check.className = 'check-button'; check.type = 'button'; check.setAttribute('aria-label', done ? '未完了に戻す' : '完了にする'); check.innerHTML = done ? '<span>✓</span>' : '';
   check.addEventListener('click', () => routine ? toggleRoutine(id) : updateTask(id, { done: !done }));
-  const content = document.createElement('div'), taskTitle = document.createElement('div'); taskTitle.className = 'task-title'; taskTitle.textContent = title; content.append(taskTitle);
+  const content = document.createElement('div'), taskTitle = document.createElement('div'); taskTitle.className = 'task-title'; taskTitle.style.color = fillColor.text; taskTitle.textContent = title; content.append(taskTitle);
   const tag = document.createElement('span'); tag.className = 'category-tag'; tag.textContent = routine ? 'ルーティン' : categoryName(category); colorize(tag, routine ? state.routines.find(item => item.id === id)?.color : state.categories.find(item => item.id === category)?.color); content.append(tag);
-  if (!routine && dueDate) { const meta = document.createElement('div'); meta.className = 'task-meta'; if (!done && dueDate < today()) meta.classList.add('overdue'); meta.textContent = `◷ ${dateLabel(dueDate)}`; content.append(meta); }
-  const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-button'; remove.setAttribute('aria-label', routine ? 'ルーティンを削除' : 'タスクを削除'); remove.textContent = '×';
+  if (!routine && dueDate) { const meta = document.createElement('div'); meta.className = 'task-meta'; if (!done && dueDate < today()) meta.classList.add('overdue'); meta.style.color = meta.classList.contains('overdue') ? '#9A4937' : fillColor.text; meta.textContent = `◷ ${dateLabel(dueDate)}`; content.append(meta); }
+  const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-button'; remove.style.color = fillColor.text; remove.setAttribute('aria-label', routine ? 'ルーティンを削除' : 'タスクを削除'); remove.textContent = '×';
   remove.addEventListener('click', () => routine ? deleteRoutine(id) : deleteTask(id)); item.append(check, content, remove); return item;
 }
 function render() {

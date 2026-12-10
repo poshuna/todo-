@@ -532,6 +532,14 @@ body { background-image: none !important; }
 .color-swatch:hover { transform: scale(1.1); }
 .color-swatch.selected { box-shadow: 0 0 0 2px var(--swatch-outline); }
 .color-swatch:focus-visible { outline: 3px solid #47785955; outline-offset: 3px; }
+.category-form .color-picker .color-swatch, .routine-form .color-picker .color-swatch {
+  display: grid; width: 25px; min-width: 25px; height: 25px; padding: 0;
+  border: 2px solid #fff; border-radius: 50%; font-size: 12px; font-weight: 500;
+}
+.color-tone-label { grid-column: 1 / -1; color: #758172; font-size: 11px; }
+.task-list .task-item {
+  margin: 8px 0; padding-inline: 11px; border: 1px solid; border-radius: 12px;
+}
 .category-list .category-tag { margin: 0; padding: 5px 9px; }
 .routine-manager-info { min-width: 0; flex: 1; }
 .color-dot { width: 13px; height: 13px; flex: 0 0 auto; border-radius: 50%; }
