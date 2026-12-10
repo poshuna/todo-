@@ -507,7 +507,7 @@ footer { font-size: 12px; }
 @media (max-width: 540px) {
   .routine-form { grid-template-columns: auto minmax(0, 1fr); }
   .routine-form #routine-name { grid-column: 1 / -1; }
-  .routine-form button { grid-column: 1 / -1; }
+  .routine-form > button[type="submit"] { grid-column: 1 / -1; }
   .routine-form select { min-width: 0; width: 100%; }
   .routine-interval-wrap { grid-column: 1 / -1; justify-content: space-between; }
 }
@@ -519,7 +519,7 @@ body { background-image: none !important; }
 #category-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 #category-form input { grid-column: 1; grid-row: 1; }
 #category-form .color-picker-title, #category-form .color-picker { grid-column: 1 / -1; }
-#category-form button { grid-column: 2; grid-row: 1; }
+#category-form > button[type="submit"] { grid-column: 2; grid-row: 1; }
 .routine-form .color-picker-title, .routine-form .color-picker { grid-column: 1 / -1; }
 .routine-form .color-picker-title { justify-self: start; }
 .color-picker-title { color: #758172; font-size: 12px; }
@@ -533,8 +533,9 @@ body { background-image: none !important; }
 .color-swatch.selected { box-shadow: 0 0 0 2px var(--swatch-outline); }
 .color-swatch:focus-visible { outline: 3px solid #47785955; outline-offset: 3px; }
 .category-form .color-picker .color-swatch, .routine-form .color-picker .color-swatch {
-  display: grid; width: 25px; min-width: 25px; height: 25px; padding: 0;
-  border: 2px solid #fff; border-radius: 50%; font-size: 12px; font-weight: 500;
+  display: grid; box-sizing: border-box; width: 25px; min-width: 25px; max-width: 25px;
+  height: 25px; min-height: 25px; max-height: 25px; aspect-ratio: 1 / 1; flex: 0 0 25px;
+  padding: 0; border: 2px solid #fff; border-radius: 50%; font-size: 12px; font-weight: 500;
 }
 .color-tone-label { grid-column: 1 / -1; color: #758172; font-size: 11px; }
 .task-list .task-item {
