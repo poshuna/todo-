@@ -19,6 +19,38 @@ const PALETTE = [
   { id: 'mint', label: 'ミント', tone: 'deep', bg: '#76B99A', text: '#183E30' }, { id: 'sky', label: 'スカイ', tone: 'deep', bg: '#83B8E5', text: '#173B59' },
   { id: 'lilac', label: 'ライラック', tone: 'deep', bg: '#BA9BD2', text: '#3F2B50' }, { id: 'berry', label: 'ベリー', tone: 'deep', bg: '#C47FA8', text: '#4A263B' }
 ];
+const DAILY_QUOTES = [
+  { text: '千里の行も、足下より始まる。', by: '老子『道徳経』第64章' },
+  { text: '己の欲せざる所、人に施すこと勿れ。', by: '孔子『論語』顔淵篇' },
+  { text: '学びて時に之を習う。亦た説ばしからずや。', by: '孔子『論語』学而篇' },
+  { text: '過ちて改めざる、これを過ちという。', by: '孔子『論語』衛霊公篇' },
+  { text: '三人行えば、必ず我が師あり。', by: '孔子『論語』述而篇' },
+  { text: '成せば成る、成さねば成らぬ何事も。', by: '上杉鷹山の歌' },
+  { text: '和を以て貴しとなす。', by: '『十七条憲法』第一条' },
+  { text: '妨げとなるものが、前進の助けになることもある。', by: 'マルクス・アウレリウス『自省録』第5巻20章（意訳）' },
+  { text: 'よく語るより、よく成し遂げよう。', by: 'ベンジャミン・フランクリン『Poor Richard’s Almanack』（意訳）' },
+  { text: '疑いは、挑めば得られたかもしれないものを失わせる。', by: 'シェイクスピア『尺には尺を』第1幕第4場（意訳）' },
+  { text: 'ゆっくり、賢く進もう。急ぐ者はつまずく。', by: 'シェイクスピア『ロミオとジュリエット』第2幕第4場（意訳）' },
+  { text: '思い描いた人生へ進めば、思いがけない成功に出会う。', by: 'ヘンリー・デイヴィッド・ソロー『ウォールデン』（意訳）' },
+  { text: '初心忘るべからず。', by: '世阿弥『花鏡』' },
+  { text: '七転び八起き。', by: 'ことわざ' },
+  { text: '雨垂れ石を穿つ。', by: 'ことわざ' },
+  { text: '急がば回れ。', by: 'ことわざ' },
+  { text: '石の上にも三年。', by: 'ことわざ' },
+  { text: '塵も積もれば山となる。', by: 'ことわざ' },
+  { text: '継続は力なり。', by: '格言' },
+  { text: '古きをたずねて、新しきを知る。', by: '孔子『論語』為政篇' },
+  { text: '我思う、ゆえに我あり。', by: 'ルネ・デカルト『方法序説』' },
+  { text: '知識は力なり。', by: 'フランシス・ベーコン『Meditationes Sacrae』' },
+  { text: '物事に善悪はない。考え方がそう決める。', by: 'シェイクスピア『ハムレット』第2幕第2場（意訳）' },
+  { text: '知るを知るとし、知らざるを知らずとせよ。', by: '孔子『論語』為政篇' },
+  { text: '己が立とうとするなら、人を立たせよ。', by: '孔子『論語』雍也篇（意訳）' },
+  { text: '案ずるより産むが易し。', by: 'ことわざ' },
+  { text: '失敗は成功のもと。', by: 'ことわざ' },
+  { text: '思い立ったが吉日。', by: 'ことわざ' },
+  { text: '待てば海路の日和あり。', by: 'ことわざ' },
+  { text: '今日の一針、明日の十針。', by: 'ことわざ' }
+];
 const today = () => localDayKey(new Date());
 const state = {
   tasks: loadArray(STORAGE_KEY), categories: loadCategories(), history: loadArray(HISTORY_STORAGE_KEY),
@@ -213,6 +245,14 @@ function renderChart() {
   const days = []; for (let offset = 6; offset >= 0; offset--) { const date = new Date(); date.setDate(date.getDate() - offset); const key = localDayKey(date); days.push({ key, date, ...(state.dailyStats[key] || (key === today() ? dayCounts(key) : { total: 0, completed: 0 })) }); }
   days.forEach(item => { const column = document.createElement('div'); column.className = 'chart-day'; const value = document.createElement('span'); value.className = 'chart-value'; value.textContent = `${item.completed}/${item.total}`; const bar = document.createElement('div'); bar.className = 'chart-bar'; const fill = document.createElement('span'); fill.style.height = `${item.total ? Math.max(6, item.completed / item.total * 100) : 0}%`; bar.append(fill); const label = document.createElement('span'); label.className = 'chart-label'; label.textContent = `${item.date.getMonth() + 1}/${item.date.getDate()}`; column.append(value, bar, label); chart.append(column); });
 }
+function renderDailyQuote() {
+  const firstDay = dayOrdinal('2026-01-01');
+  const offset = dayOrdinal(today()) - firstDay;
+  const index = ((offset % DAILY_QUOTES.length) + DAILY_QUOTES.length) % DAILY_QUOTES.length;
+  const quote = DAILY_QUOTES[index];
+  $('#daily-quote').textContent = quote.text;
+  $('#quote-author').textContent = `— ${quote.by}`;
+}
 function updateTask(id, changes) {
   state.tasks = state.tasks.map(task => task.id === id ? { ...task, ...changes } : task); const task = state.tasks.find(item => item.id === id);
   if (changes.done === true) addRecord({ ...task, status: 'completed' }); if (changes.done === false) removeRecord(id);
@@ -242,8 +282,8 @@ $('#clear-completed').addEventListener('click', () => { state.tasks = state.task
 document.querySelectorAll('.manager-tab').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.manager-tab').forEach(item => { const selected = item === tab; item.classList.toggle('active', selected); item.setAttribute('aria-selected', String(selected)); }); document.querySelectorAll('.manager-panel').forEach(panel => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); }); }));
 
 rolloverIfNeeded();
-const now = new Date(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(now).toUpperCase();
+const now = new Date(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(now).toUpperCase(); renderDailyQuote();
 render();
-function checkDayChange() { if (localStorage.getItem(ACTIVE_DAY_KEY) !== today()) { rolloverIfNeeded(); render(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date()).toUpperCase(); } }
+function checkDayChange() { if (localStorage.getItem(ACTIVE_DAY_KEY) !== today()) { rolloverIfNeeded(); render(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date()).toUpperCase(); renderDailyQuote(); } }
 window.addEventListener('focus', checkDayChange); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDayChange(); }); setInterval(checkDayChange, 60000);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});

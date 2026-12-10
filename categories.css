@@ -552,3 +552,11 @@ body { background-image: none !important; }
 /* ヘッダーのアイコンと日付の間隔を詰める */
 .welcome { margin-top: 38px !important; }
 @media (max-width: 540px) { .welcome { margin-top: 30px !important; } }
+.welcome #daily-quote {
+  max-width: 100%; font-size: clamp(24px, 5.8vw, 36px); letter-spacing: -0.035em;
+  line-height: 1.55; overflow-wrap: anywhere;
+}
+.welcome .quote-author {
+  margin: 11px 0 0; color: #748071; font-size: 13px; line-height: 1.5;
+}
+.task-progress { margin-top: 12px; }
