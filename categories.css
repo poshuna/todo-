@@ -583,7 +583,8 @@ footer { font-size: 12px; }
 .year-month-percent, .text-button { color: var(--green); }
 .manager-tab.active, .history-period-tab.active { border-color: var(--green); }
 .calendar-day { background: linear-gradient(to top, var(--theme-fill, #8dbb96) 0%, var(--theme-fill, #8dbb96) var(--completion-fill, 0%), #f5f7f3 var(--completion-fill, 0%), #f5f7f3 100%); }
-.history-task-done, .year-month-track i, .chart-bar span { background-color: var(--theme-fill, #8dbb96); }
+.history-task-done { background-color: var(--theme-soft, #eaf3eb) !important; }
+.year-month-track i, .chart-bar span { background-color: var(--theme-fill, #8dbb96); }
 .theme-panel { margin: 12px 0 8px; border: 1px solid #e3e9df; border-radius: 15px; background: #fff; }
 .theme-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; color: #40533f; font-size: 14px; font-weight: 700; cursor: pointer; list-style-position: inside; }
 .theme-summary-note { margin-left: auto; border-radius: 99px; background: var(--theme-soft, #eaf3eb); color: var(--green-dark); padding: 4px 9px; font-size: 10px; font-weight: 600; }
