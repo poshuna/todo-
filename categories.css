@@ -429,6 +429,10 @@ footer { font-size: 12px; }
   .history-add-form > button { grid-column: 1 / -1; }
 }
 
+/* 記録の完了タスクはテーマ色を薄く敷いて文字を読みやすくする */
+.history-task-done { background-color: var(--theme-soft, #eaf3eb); }
+.history-task-done .history-task-title { color: #344333; }
+
 /* タスクを先に見せ、追加操作はリストの後に置く */
 .task-progress { margin-top: 20px; }
 .task-composer { margin-top: 16px; }
