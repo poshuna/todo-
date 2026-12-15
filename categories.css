@@ -386,6 +386,47 @@ footer { font-size: 12px; }
   }
 }
 
+/* 記録欄から過去の日付の項目を追加・削除 */
+#history-editor[hidden], #history-add-panel[hidden], #history-delete-panel[hidden] { display: none !important; }
+.history-editor-toggle {
+  display: block; width: calc(100% - 24px); min-height: 44px; margin: 0 12px 14px;
+  border: 1px dashed var(--green); border-radius: 11px; background: #fff; color: var(--green);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.history-editor-toggle:hover { background: var(--theme-pale, #f5f8f5); }
+.history-editor { margin: 0 12px 15px; padding: 13px; border: 1px solid #e5ebe2; border-radius: 12px; background: #fbfcfa; }
+.history-edit-date { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; color: #657563; font-size: 12px; }
+.history-edit-date input, .history-edit-category select, .history-edit-status select {
+  min-height: 40px; border: 1px solid #dfe6dc; border-radius: 9px; background: #fff;
+  padding: 7px 10px; color: #445342; font: inherit; font-size: 13px;
+}
+.history-editor-tabs { display: flex; gap: 7px; margin-bottom: 12px; }
+.history-editor-tab { min-width: 68px; min-height: 34px; border: 1px solid #dce5d9; border-radius: 8px; background: #fff; color: #71806f; font: inherit; font-size: 12px; cursor: pointer; }
+.history-editor-tab.active { border-color: var(--green); background: var(--green); color: var(--green-foreground, #fff); }
+.history-add-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; gap: 8px; }
+.history-add-form > input { grid-column: 1 / -1; min-height: 44px; border: 1px solid #dfe6dc; border-radius: 9px; background: #fff; padding: 9px 11px; color: #273229; font: inherit; font-size: 14px; }
+.history-edit-category, .history-edit-status { display: grid; gap: 5px; color: #657563; font-size: 11px; }
+.history-edit-category select, .history-edit-status select { min-width: 0; width: 100%; }
+.history-add-form > button { min-height: 40px; border: 0; border-radius: 9px; background: var(--green); color: var(--green-foreground, #fff); padding: 0 13px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.history-delete-panel > p { margin: 0 0 8px; color: #758172; font-size: 11px; }
+.history-delete-list { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.history-delete-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 9px; border: 1px solid #edf0eb; border-radius: 9px; background: #fff; }
+.history-delete-info { display: grid; min-width: 0; gap: 3px; }
+.history-delete-title { color: #3b4639; font-size: 12px; overflow-wrap: anywhere; }
+.history-delete-info small { color: #879183; font-size: 10px; }
+.history-delete-button { flex: 0 0 auto; border: 0; border-radius: 7px; background: #f7f3f1; color: #9a6c62; padding: 7px 10px; font: inherit; font-size: 11px; cursor: pointer; }
+.history-delete-empty { color: #879183; font-size: 11px; }
+.history-editor-toggle:focus-visible, .history-editor-tab:focus-visible, .history-add-form input:focus-visible,
+.history-add-form select:focus-visible, .history-add-form button:focus-visible, .history-delete-button:focus-visible {
+  outline: 3px solid #47785940; outline-offset: 2px;
+}
+@media (max-width: 540px) {
+  .history-add-form { grid-template-columns: 1fr 1fr; }
+  .history-edit-category { grid-column: 1; }
+  .history-edit-status { grid-column: 2; }
+  .history-add-form > button { grid-column: 1 / -1; }
+}
+
 /* タスクを先に見せ、追加操作はリストの後に置く */
 .task-progress { margin-top: 20px; }
 .task-composer { margin-top: 16px; }

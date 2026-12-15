@@ -127,6 +127,25 @@
         </div>
         <div class="history-period-nav"><button type="button" id="history-prev" aria-label="前の期間">‹</button><strong id="history-period-label"></strong><button type="button" id="history-next" aria-label="次の期間">›</button></div>
         <div class="history-chart" id="history-chart" role="img" aria-label="過去7日間のタスク完了状況"></div>
+        <button id="history-editor-toggle" class="history-editor-toggle" type="button" aria-expanded="false" aria-controls="history-editor">＋ 追加・削除</button>
+        <div id="history-editor" class="history-editor" hidden>
+          <label class="history-edit-date" for="history-edit-date">記録する日<input id="history-edit-date" type="date"></label>
+          <div class="history-editor-tabs" role="tablist" aria-label="記録の編集">
+            <button type="button" class="history-editor-tab active" id="history-add-tab" role="tab" aria-selected="true" aria-controls="history-add-panel">追加</button>
+            <button type="button" class="history-editor-tab" id="history-delete-tab" role="tab" aria-selected="false" aria-controls="history-delete-panel">削除</button>
+          </div>
+          <form id="history-add-panel" class="history-add-form" role="tabpanel" aria-labelledby="history-add-tab">
+            <label class="sr-only" for="history-item-title">記録する項目</label>
+            <input id="history-item-title" maxlength="120" placeholder="記録し忘れた項目" required>
+            <label class="history-edit-category" for="history-item-category">カテゴリ<select id="history-item-category"></select></label>
+            <label class="history-edit-status" for="history-item-status">状態<select id="history-item-status"><option value="completed">完了</option><option value="unfinished">未完了</option></select></label>
+            <button type="submit">記録に追加</button>
+          </form>
+          <div id="history-delete-panel" class="history-delete-panel" role="tabpanel" aria-labelledby="history-delete-tab" hidden>
+            <p>選んだ日の記録から削除します。</p>
+            <ul id="history-delete-list" class="history-delete-list"></ul>
+          </div>
+        </div>
         <div id="history-selection"></div>
         <p class="history-empty" id="history-empty">まだ記録はありません。タスクを完了または削除すると、ここに残ります。</p>
         <div class="history-list" id="history-list"></div>

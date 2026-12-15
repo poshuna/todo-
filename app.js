@@ -4,6 +4,7 @@ const HISTORY_STORAGE_KEY = 'motto.history.v1';
 const ROUTINE_STORAGE_KEY = 'motto.routines.v1';
 const ROUTINE_CHECKS_KEY = 'motto.routineChecks.v1';
 const DAILY_STATS_KEY = 'motto.dailyStats.v1';
+const HISTORY_STATS_ADJUSTMENTS_KEY = 'motto.historyStatsAdjustments.v1';
 const ACTIVE_DAY_KEY = 'motto.activeDay.v1';
 const THEME_COLOR_KEY = 'motto.themeColor.v1';
 const DEFAULT_THEME_COLOR = '#477859';
@@ -57,7 +58,7 @@ const today = () => localDayKey(new Date());
 const state = {
   tasks: loadArray(STORAGE_KEY), categories: loadCategories(), history: loadArray(HISTORY_STORAGE_KEY),
   routines: loadArray(ROUTINE_STORAGE_KEY).map(item => ({ ...item, frequency: item.frequency || 'daily', startDate: item.startDate || today(), color: item.color || 'sage' })), routineChecks: loadObject(ROUTINE_CHECKS_KEY),
-  dailyStats: loadObject(DAILY_STATS_KEY), filter: 'all', categoryFilter: 'all', categoryColor: 'sage', routineColor: 'sage',
+  dailyStats: loadObject(DAILY_STATS_KEY), historyStatsAdjustments: loadObject(HISTORY_STATS_ADJUSTMENTS_KEY), filter: 'all', categoryFilter: 'all', categoryColor: 'sage', routineColor: 'sage',
   historyView: 'week', historyAnchor: new Date(), selectedHistoryDay: ''
 };
 const $ = selector => document.querySelector(selector);
@@ -283,10 +284,57 @@ function renderHistory() {
     group.append(summary, list); container.append(group);
   });
   if (state.selectedHistoryDay) container.querySelector('.history-day[open]')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  renderHistoryEditor();
+}
+function defaultHistoryEditDate() {
+  if (state.selectedHistoryDay) return state.selectedHistoryDay;
+  const anchor = state.historyAnchor, year = anchor.getFullYear(), month = anchor.getMonth(), current = new Date();
+  if (state.historyView === 'week') return localDayKey(anchor);
+  if (state.historyView === 'month') return year === current.getFullYear() && month === current.getMonth() ? today() : localDayKey(new Date(year, month, 1));
+  return year === current.getFullYear() ? today() : localDayKey(new Date(year, 0, 1));
+}
+function adjustHistoryStats(day, totalDelta, completedDelta) {
+  if (!state.dailyStats[day] && day !== today()) return;
+  const current = state.historyStatsAdjustments[day] || { total: 0, completed: 0 };
+  current.total += totalDelta; current.completed += completedDelta;
+  if (!current.total && !current.completed) delete state.historyStatsAdjustments[day];
+  else state.historyStatsAdjustments[day] = current;
+  save(HISTORY_STATS_ADJUSTMENTS_KEY, state.historyStatsAdjustments);
+}
+function renderHistoryEditor() {
+  const editor = $('#history-editor'); if (editor.hidden) return;
+  const date = $('#history-edit-date').value;
+  const categorySelect = $('#history-item-category'), selectedCategory = categorySelect.value;
+  categorySelect.replaceChildren(new Option('未分類', ''));
+  state.categories.forEach(category => categorySelect.add(new Option(category.name, category.id)));
+  categorySelect.value = state.categories.some(item => item.id === selectedCategory) ? selectedCategory : '';
+  const list = $('#history-delete-list'); list.replaceChildren();
+  const records = state.history.filter(item => (item.day || localDayKey(new Date(item.archivedAt || Date.now()))) === date);
+  if (!records.length) { const empty = document.createElement('li'); empty.className = 'history-delete-empty'; empty.textContent = 'この日の記録はありません。'; list.append(empty); return; }
+  records.forEach(item => {
+    const row = document.createElement('li'), title = document.createElement('span'), meta = document.createElement('small'), remove = document.createElement('button');
+    title.className = 'history-delete-title'; title.textContent = item.title;
+    meta.textContent = `${item.categoryName || '未分類'}・${item.status === 'completed' ? '完了' : item.status === 'deleted' ? '削除' : '未完了'}`;
+    const info = document.createElement('span'); info.className = 'history-delete-info'; info.append(title, meta);
+    remove.type = 'button'; remove.className = 'history-delete-button'; remove.textContent = '削除';
+    remove.setAttribute('aria-label', `「${item.title}」の記録を削除`); remove.addEventListener('click', () => deleteHistoryRecord(item));
+    row.append(info, remove); list.append(row);
+  });
+}
+function deleteHistoryRecord(record) {
+  if (!window.confirm(`「${record.title}」の記録を削除しますか？`)) return;
+  state.history = state.history.filter(item => item.recordId !== record.recordId);
+  save(HISTORY_STORAGE_KEY, state.history);
+  const day = record.day || localDayKey(new Date(record.archivedAt || Date.now()));
+  if (record.status !== 'deleted') adjustHistoryStats(day, -1, record.status === 'completed' ? -1 : 0);
+  renderHistory();
 }
 function statsForDay(day) {
-  if (state.dailyStats[day]) { const stats = state.dailyStats[day]; return { ...stats, unfinished: Math.max(0, stats.total - stats.completed) }; }
-  if (day === today()) { const stats = dayCounts(day); return { ...stats, unfinished: Math.max(0, stats.total - stats.completed) }; }
+  if (state.dailyStats[day] || day === today()) {
+    const stats = state.dailyStats[day] || dayCounts(day), adjustment = state.historyStatsAdjustments[day] || { total: 0, completed: 0 };
+    const total = Math.max(0, stats.total + adjustment.total), completed = Math.max(0, Math.min(total, stats.completed + adjustment.completed));
+    return { total, completed, unfinished: total - completed };
+  }
   const items = state.history.filter(item => (item.day || '') === day);
   if (!items.length) return { total: 0, completed: 0, unfinished: 0 };
   const unique = new Map(items.map(item => [item.recordId || `${item.type}:${item.taskId || item.title}`, item]));
@@ -307,7 +355,7 @@ function renderHistoryCalendar() {
       const cell = document.createElement('button'); cell.type = 'button'; cell.className = `calendar-day${future ? ' future' : ''}${state.selectedHistoryDay === key ? ' selected' : ''}`;
       const rate = stats.total ? stats.completed / stats.total : 0; cell.style.setProperty('--completion-fill', `${rate * 100}%`);
       const dateNum = document.createElement('span'); dateNum.textContent = String(number); const count = document.createElement('small'); count.textContent = future || !stats.total ? '' : `✓${stats.completed} 未${stats.unfinished}`; cell.append(dateNum, count);
-      cell.setAttribute('aria-label', `${key}、${stats.total ? `完了${stats.completed}件、未完了${stats.unfinished}件` : '記録なし'}`); cell.disabled = future; cell.addEventListener('click', () => { state.selectedHistoryDay = key; renderHistory(); }); chart.append(cell);
+      cell.setAttribute('aria-label', `${key}、${stats.total ? `完了${stats.completed}件、未完了${stats.unfinished}件` : '記録なし'}`); cell.disabled = future; cell.addEventListener('click', () => { state.selectedHistoryDay = key; if (!$('#history-editor').hidden) $('#history-edit-date').value = key; renderHistory(); }); chart.append(cell);
     }
     return;
   }
@@ -330,6 +378,28 @@ function renderChart() {
   days.forEach(item => { const column = document.createElement('div'); column.className = 'chart-day'; const value = document.createElement('span'); value.className = 'chart-value'; value.textContent = `${item.completed}/${item.total}`; const bar = document.createElement('div'); bar.className = 'chart-bar'; const fill = document.createElement('span'); fill.style.height = `${item.total ? Math.max(6, item.completed / item.total * 100) : 0}%`; bar.append(fill); const label = document.createElement('span'); label.className = 'chart-label'; label.textContent = `${item.date.getMonth() + 1}/${item.date.getDate()}`; column.append(value, bar, label); chart.append(column); });
 }
 document.querySelectorAll('.history-period-tab').forEach(button => button.addEventListener('click', () => { state.historyView = button.dataset.historyView; state.historyAnchor = new Date(); state.selectedHistoryDay = ''; renderHistory(); }));
+$('#history-editor-toggle').addEventListener('click', event => {
+  const editor = $('#history-editor'), opening = editor.hidden;
+  editor.hidden = !opening; event.currentTarget.setAttribute('aria-expanded', String(opening));
+  if (opening && !$('#history-edit-date').value) $('#history-edit-date').value = defaultHistoryEditDate();
+  renderHistoryEditor();
+});
+$('#history-edit-date').addEventListener('change', renderHistoryEditor);
+document.querySelectorAll('.history-editor-tab').forEach(tab => tab.addEventListener('click', () => {
+  document.querySelectorAll('.history-editor-tab').forEach(item => { const selected = item === tab; item.classList.toggle('active', selected); item.setAttribute('aria-selected', String(selected)); });
+  $('#history-add-panel').hidden = tab.id !== 'history-add-tab';
+  $('#history-delete-panel').hidden = tab.id !== 'history-delete-tab';
+}));
+$('#history-add-panel').addEventListener('submit', event => {
+  event.preventDefault();
+  const title = $('#history-item-title').value.trim(), day = $('#history-edit-date').value, category = $('#history-item-category').value, status = $('#history-item-status').value;
+  if (!title || !day) return;
+  addRecord({ id: makeId(), title, category, status, day });
+  adjustHistoryStats(day, 1, status === 'completed' ? 1 : 0);
+  const [year, month, date] = day.split('-').map(Number); state.historyAnchor = new Date(year, month - 1, date); state.selectedHistoryDay = day;
+  $('#history-item-title').value = ''; $('#history-item-title').focus();
+  renderHistory();
+});
 $('#history-prev').addEventListener('click', () => { const date = state.historyAnchor; if (state.historyView === 'week') date.setDate(date.getDate() - 7); else if (state.historyView === 'month') { date.setDate(1); date.setMonth(date.getMonth() - 1); } else date.setFullYear(date.getFullYear() - 1); state.selectedHistoryDay = ''; renderHistory(); });
 $('#history-next').addEventListener('click', () => { const date = state.historyAnchor; if (state.historyView === 'week') date.setDate(date.getDate() + 7); else if (state.historyView === 'month') { date.setDate(1); date.setMonth(date.getMonth() + 1); } else date.setFullYear(date.getFullYear() + 1); if (date > new Date()) state.historyAnchor = new Date(); state.selectedHistoryDay = ''; renderHistory(); });
 function renderDailyQuote() {
