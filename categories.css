@@ -418,6 +418,39 @@ footer { font-size: 12px; }
 .history-delete-empty { color: #879183; font-size: 11px; }
 .history-task-done { background-color: var(--theme-soft, #eaf3eb); }
 .history-task-done .history-task-title { color: #344333; }
+
+/* 完了タスクでコーヒー豆を集め、累計カップでカフェランクを上げる */
+.coffee-game { margin-top: 12px; padding: 10px 12px; border: 1px solid #ffffff75; border-radius: 12px; background: #ffffffed; color: #344333; }
+.coffee-game-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.coffee-game-heading > div { display: grid; gap: 2px; }
+.coffee-kicker { color: #7e897c; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.coffee-game-heading strong { color: #344333; font-size: 12px; }
+.coffee-cup-counter { color: var(--green-dark); font-size: 11px; }
+.coffee-cup-counter b { font-size: 16px; }
+.coffee-game-body { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+.coffee-cup-art { display: block; width: 62px; height: 52px; flex: 0 0 auto; overflow: visible; }
+.coffee-loop-progress { flex: 1; min-width: 0; }
+.coffee-bean-row { display: flex; align-items: center; gap: 8px; color: #5d6e5b; font-size: 10px; }
+.coffee-beans { display: inline-flex; align-items: center; gap: 4px; }
+.coffee-beans i { width: 10px; height: 13px; border-radius: 55% 45% 55% 45%; background: #e4e9e2; transform: rotate(35deg); }
+.coffee-beans i.earned { background: var(--green); }
+.coffee-loop-progress > small { display: block; margin-top: 5px; color: #788277; font-size: 10px; }
+.coffee-rank-cups { margin-top: 7px; }
+.coffee-rank-cups-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: #788277; font-size: 9px; }
+.coffee-rank-cups-heading strong { color: var(--green-dark); font-size: 10px; }
+.coffee-rank-cup-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 3px; }
+.coffee-made-cup { display: block; width: 19px; height: 16px; flex: 0 0 19px; overflow: visible; }
+.coffee-rank-track { height: 4px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: #e9eee8; }
+.coffee-rank-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width 220ms ease; }
+.coffee-game > p { margin: 5px 0 0; color: #788277; font-size: 9px; text-align: right; }
+.coffee-steam { fill: none; stroke: #b89573; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+#coffee-liquid { transition: y 260ms ease, height 260ms ease; }
+.coffee-cup-art.brewed { animation: coffee-cup-pop 420ms ease-out; }
+.coffee-cup-art.brewed .coffee-steam { animation: coffee-steam-rise 900ms ease-out; }
+@keyframes coffee-cup-pop { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-3px) scale(1.04); } 100% { transform: translateY(0) scale(1); } }
+@keyframes coffee-steam-rise { 0% { opacity: 0; transform: translateY(5px); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { #coffee-liquid, .coffee-rank-track span { transition: none; } .coffee-cup-art.brewed, .coffee-cup-art.brewed .coffee-steam { animation: none; } .coffee-cup-art.brewed .coffee-steam { opacity: .75; } }
+@media (max-width: 420px) { .coffee-game { padding: 9px 10px; } .coffee-cup-art { width: 56px; height: 48px; } }
 .history-editor-toggle:focus-visible, .history-editor-tab:focus-visible, .history-add-form input:focus-visible,
 .history-add-form select:focus-visible, .history-add-form button:focus-visible, .history-delete-button:focus-visible {
   outline: 3px solid #47785940; outline-offset: 2px;

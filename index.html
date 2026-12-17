@@ -27,6 +27,22 @@
       <div class="progress-copy"><span>今日の進捗</span><strong id="progress-count">0 / 0 完了</strong></div>
       <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       <p id="progress-message">まずは、今日やることをひとつ書いてみましょう。</p>
+      <div class="coffee-game" aria-label="カフェ育成ミニゲーム">
+        <div class="coffee-game-heading"><div><span class="coffee-kicker">MY CAFÉ</span><strong id="coffee-rank">ランク1 見習いバリスタ</strong></div><span class="coffee-cup-counter"><b id="coffee-cups">0</b> 杯</span></div>
+        <div class="coffee-game-body">
+          <svg id="coffee-cup-art" class="coffee-cup-art" viewBox="0 0 100 82" role="img" aria-label="コーヒーカップ"></svg>
+          <div class="coffee-loop-progress">
+            <div class="coffee-bean-row"><span id="coffee-bean-count">豆 0 / 3</span><div class="coffee-beans" aria-label="コーヒー豆の進み具合"><i></i><i></i><i></i></div></div>
+            <small id="coffee-cup-next">あと3タスクで1杯</small>
+            <div class="coffee-rank-cups">
+              <div class="coffee-rank-cups-heading"><span>このランクで作ったカップ</span><strong id="coffee-rank-cup-count">0杯</strong></div>
+              <div id="coffee-rank-cup-icons" class="coffee-rank-cup-icons" role="list" aria-label="このランクで作ったコーヒー"></div>
+            </div>
+          </div>
+        </div>
+        <div class="coffee-rank-track" aria-hidden="true"><span id="coffee-rank-fill"></span></div>
+        <p id="coffee-rank-next">次のランクまであと5杯</p>
+      </div>
     </section>
 
     <section class="tasks-section">

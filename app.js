@@ -5,6 +5,7 @@ const ROUTINE_STORAGE_KEY = 'motto.routines.v1';
 const ROUTINE_CHECKS_KEY = 'motto.routineChecks.v1';
 const DAILY_STATS_KEY = 'motto.dailyStats.v1';
 const HISTORY_STATS_ADJUSTMENTS_KEY = 'motto.historyStatsAdjustments.v1';
+const COFFEE_PROGRESS_KEY = 'motto.coffeeProgress.v1';
 const ACTIVE_DAY_KEY = 'motto.activeDay.v1';
 const THEME_COLOR_KEY = 'motto.themeColor.v1';
 const DEFAULT_THEME_COLOR = '#477859';
@@ -59,7 +60,7 @@ const state = {
   tasks: loadArray(STORAGE_KEY), categories: loadCategories(), history: loadArray(HISTORY_STORAGE_KEY),
   routines: loadArray(ROUTINE_STORAGE_KEY).map(item => ({ ...item, frequency: item.frequency || 'daily', startDate: item.startDate || today(), color: item.color || 'sage' })), routineChecks: loadObject(ROUTINE_CHECKS_KEY),
   dailyStats: loadObject(DAILY_STATS_KEY), historyStatsAdjustments: loadObject(HISTORY_STATS_ADJUSTMENTS_KEY), filter: 'all', categoryFilter: 'all', categoryColor: 'sage', routineColor: 'sage',
-  historyView: 'week', historyAnchor: new Date(), selectedHistoryDay: ''
+  historyView: 'week', historyAnchor: new Date(), selectedHistoryDay: '', coffee: loadObject(COFFEE_PROGRESS_KEY)
 };
 const $ = selector => document.querySelector(selector);
 
@@ -94,6 +95,119 @@ function applyThemeColor(hex, persist = false) {
   if (persist) localStorage.setItem(THEME_COLOR_KEY, hex);
 }
 function dayOrdinal(day) { const [year, month, date] = day.split('-').map(Number); return Math.floor(Date.UTC(year, month - 1, date) / 86400000); }
+const CAFE_RANKS = [
+  { rank: 1, cups: 0, name: '見習いバリスタ' }, { rank: 2, cups: 5, name: '街角のバリスタ' },
+  { rank: 3, cups: 15, name: '熟練バリスタ' }, { rank: 4, cups: 30, name: 'ロースター' },
+  { rank: 5, cups: 50, name: 'グランドマスター' }
+];
+const CAFE_CUP_DESIGNS = {
+  1: {
+    label: 'バリスタの紙カップ',
+    back: '<ellipse cx="50" cy="68" rx="28" ry="5" fill="#e8d8c5" />',
+    body: '<path d="M25 26h50l-6 39c-2 7-36 7-38 0z" fill="#fffaf3" stroke="#9a7657" stroke-width="2" />',
+    clip: '<path d="M29 30h42l-5 33c-2 5-30 5-32 0z" />',
+    liquid: { x: 29, width: 42, bottom: 63, height: 32 },
+    front: '<path d="M27 43h46l-2 12H29z" fill="#d8c1a1" opacity=".95" /><path d="M25 26h50l-2 6H27z" fill="#6b6259" /><ellipse cx="50" cy="25" rx="27" ry="4" fill="#776c60" /><path d="M44 47h12" stroke="#9a7657" stroke-width="2" stroke-linecap="round" />'
+  },
+  2: {
+    label: '街角のマグカップ',
+    back: '<path d="M72 32h8a9 9 0 0 1 0 18h-9" fill="none" stroke="#8d9b84" stroke-width="5" stroke-linecap="round" /><ellipse cx="49" cy="68" rx="34" ry="5" fill="#e8d8c5" />',
+    body: '<path d="M18 27h58l-5 34c-2 8-45 8-47 0z" fill="#f1f4e9" stroke="#7e9277" stroke-width="2" />',
+    clip: '<path d="M22 31h50l-4 29c-2 5-38 5-40 0z" />',
+    liquid: { x: 22, width: 50, bottom: 60, height: 28 },
+    front: '<path d="M21 27h52" stroke="#7e9277" stroke-width="3" stroke-linecap="round" /><path d="M27 49h40" stroke="#b8c8ad" stroke-width="2" /><circle cx="47" cy="43" r="3" fill="#7e9277" />'
+  },
+  3: {
+    label: 'ラテアート用のカップ',
+    back: '<path d="M72 33h6a8 8 0 0 1 0 16h-8" fill="none" stroke="#b88762" stroke-width="4" stroke-linecap="round" /><ellipse cx="49" cy="68" rx="36" ry="6" fill="#efe0ce" stroke="#b88762" stroke-width="1.5" />',
+    body: '<path d="M16 27h66c-2 18-8 32-17 37-10 6-24 6-34 0-9-5-13-19-15-37z" fill="#fff8ef" stroke="#b88762" stroke-width="2" />',
+    clip: '<path d="M20 31h58c-2 15-7 26-14 30-8 5-21 5-29 0-8-4-13-15-15-30z" />',
+    liquid: { x: 20, width: 58, bottom: 61, height: 30 },
+    front: '<ellipse cx="49" cy="28" rx="33" ry="4" fill="#f4e4d0" stroke="#b88762" stroke-width="1.5" /><path d="M42 34c-9 8 1 14 7 18 6-4 16-10 7-18-4-3-7 0-7 3 0-3-3-6-7-3z" fill="#f8f1e7" opacity=".85" />'
+  },
+  4: {
+    label: 'ロースターのテイスティングカップ',
+    back: '<ellipse cx="50" cy="67" rx="28" ry="5" fill="#d1c1a9" />',
+    body: '<path d="M27 25h46l-4 39c-2 6-36 6-38 0z" fill="#d8c9ad" stroke="#675a48" stroke-width="2.5" />',
+    clip: '<path d="M31 30h38l-3 33c-2 4-30 4-32 0z" />',
+    liquid: { x: 31, width: 38, bottom: 63, height: 31 },
+    front: '<path d="M27 25h46" stroke="#675a48" stroke-width="3" stroke-linecap="round" /><path d="M66 38h5M65 46h6M64 54h6" stroke="#8e7b61" stroke-width="1.5" stroke-linecap="round" /><path d="M34 58h32" stroke="#b39c79" stroke-width="2" />'
+  },
+  5: {
+    label: 'グランドマスターの記念カップ',
+    back: '<path d="M29 33h-7a8 8 0 0 0 0 16h10M71 33h7a8 8 0 0 1 0 16h-10" fill="none" stroke="#b28a42" stroke-width="4" stroke-linecap="round" /><ellipse cx="50" cy="69" rx="30" ry="5" fill="#e3cf9e" />',
+    body: '<path d="M25 27h50l-5 30c-3 10-37 10-40 0z" fill="#fff3ce" stroke="#b28a42" stroke-width="2.5" />',
+    clip: '<path d="M29 31h42l-4 25c-2 7-32 7-34 0z" />',
+    liquid: { x: 29, width: 42, bottom: 57, height: 25 },
+    front: '<ellipse cx="50" cy="28" rx="28" ry="4" fill="#f5e4b6" stroke="#b28a42" stroke-width="1.5" /><path d="M31 52h38" stroke="#d4b45f" stroke-width="2" /><path d="M45 62h10v5H45zM39 68h22v3H39z" fill="#b28a42" /><path d="m50 34 2 4 4 .5-3 3 .7 4.5-3.7-2-3.7 2 .7-4.5-3-3 4-.5z" fill="#cfad51" />'
+  }
+};
+function initializeCoffeeProgress() {
+  if (Number.isInteger(state.coffee.totalBeans) && state.coffee.totalBeans >= 0) return;
+  const earned = new Set();
+  state.history.filter(item => item.status === 'completed').forEach(item => earned.add(item.recordId || `${item.day}:${item.type}:${item.taskId || item.title}`));
+  state.tasks.filter(task => task.done).forEach(task => earned.add(`${today()}:task:${task.id}`));
+  const checks = state.routineChecks[today()] || {};
+  state.routines.filter(item => routineDueOn(item, today()) && checks[item.id]).forEach(item => earned.add(`${today()}:routine:${item.id}`));
+  state.coffee = { totalBeans: earned.size };
+  save(COFFEE_PROGRESS_KEY, state.coffee);
+}
+function changeCoffeeBeans(amount) {
+  const previousCups = Math.floor((Number(state.coffee.totalBeans) || 0) / 3);
+  state.coffee.totalBeans = Math.max(0, (Number(state.coffee.totalBeans) || 0) + amount);
+  save(COFFEE_PROGRESS_KEY, state.coffee);
+  const newCups = Math.floor(state.coffee.totalBeans / 3);
+  if (newCups > previousCups) {
+    const cup = $('#coffee-cup-art'); cup.classList.remove('brewed'); void cup.offsetWidth; cup.classList.add('brewed');
+    window.setTimeout(() => cup.classList.remove('brewed'), 1000);
+  }
+}
+function renderCoffeeProgress() {
+  const totalBeans = Math.max(0, Number(state.coffee.totalBeans) || 0), cups = Math.floor(totalBeans / 3), beans = totalBeans % 3;
+  const current = [...CAFE_RANKS].reverse().find(item => cups >= item.cups) || CAFE_RANKS[0];
+  const next = CAFE_RANKS.find(item => item.rank === current.rank + 1);
+  $('#coffee-rank').textContent = `ランク${current.rank} ${current.name}`; $('#coffee-cups').textContent = cups;
+  $('#coffee-bean-count').textContent = `豆 ${beans} / 3`; $('#coffee-cup-next').textContent = `あと${3 - beans}タスクで1杯`;
+  document.querySelectorAll('.coffee-beans i').forEach((bean, index) => bean.classList.toggle('earned', index < beans));
+  renderRankCupIcons(current.rank, cups - current.cups);
+  const art = $('#coffee-cup-art'), design = CAFE_CUP_DESIGNS[current.rank];
+  if (art.dataset.rank !== String(current.rank)) {
+    art.innerHTML = `<path class="coffee-steam steam-one" d="M39 18c-5-5 5-7 0-13" /><path class="coffee-steam steam-two" d="M52 17c-5-5 5-7 0-13" /><path class="coffee-steam steam-three" d="M65 18c-5-5 5-7 0-13" />${design.back}${design.body}<defs><clipPath id="coffee-cup-clip">${design.clip}</clipPath></defs><rect id="coffee-liquid" x="${design.liquid.x}" y="${design.liquid.bottom}" width="${design.liquid.width}" height="0" fill="#9a603b" clip-path="url(#coffee-cup-clip)" />${design.front}`;
+    art.dataset.rank = String(current.rank);
+  }
+  const liquid = $('#coffee-liquid'), liquidHeight = design.liquid.height * beans / 3;
+  liquid.setAttribute('y', String(design.liquid.bottom - liquidHeight)); liquid.setAttribute('height', String(liquidHeight));
+  art.setAttribute('aria-label', `${design.label}。コーヒー豆 ${beans} / 3、累計 ${cups} 杯`);
+  const progress = next ? (totalBeans - current.cups * 3) / ((next.cups - current.cups) * 3) : 1;
+  $('#coffee-rank-fill').style.width = `${Math.min(100, Math.max(0, progress * 100))}%`;
+  $('#coffee-rank-next').textContent = next ? `次のランクまであと${next.cups - cups}杯` : '最高ランク到達！';
+}
+function renderRankCupIcons(rank, count) {
+  const container = $('#coffee-rank-cup-icons'), cupCount = Math.max(0, count), key = `${rank}:${cupCount}`;
+  $('#coffee-rank-cup-count').textContent = `${cupCount}杯`;
+  container.setAttribute('aria-label', `ランク${rank}で作ったコーヒー ${cupCount} 杯`);
+  if (container.dataset.rank && container.dataset.rank !== String(rank)) {
+    container.replaceChildren();
+    container.dataset.renderKey = '';
+  }
+  container.dataset.rank = String(rank);
+  if (cupCount === 0) {
+    container.replaceChildren();
+    container.dataset.renderKey = key;
+    return;
+  }
+  if (container.dataset.renderKey === key) return;
+  container.replaceChildren();
+  const design = CAFE_CUP_DESIGNS[rank], fragment = document.createDocumentFragment();
+  for (let index = 0; index < cupCount; index++) {
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), clipId = `rank-${rank}-cup-${index}-clip`;
+    icon.setAttribute('viewBox', '0 0 100 82'); icon.setAttribute('role', 'listitem'); icon.setAttribute('aria-label', `${design.label} ${index + 1}杯目`); icon.classList.add('coffee-made-cup');
+    const liquid = design.liquid;
+    icon.innerHTML = `<defs><clipPath id="${clipId}">${design.clip}</clipPath></defs>${design.back}${design.body}<rect x="${liquid.x}" y="${liquid.bottom - liquid.height}" width="${liquid.width}" height="${liquid.height}" fill="#9a603b" clip-path="url(#${clipId})" />${design.front}`;
+    fragment.append(icon);
+  }
+  container.append(fragment); container.dataset.renderKey = key;
+}
 function routineDueOn(routine, day) {
   const start = routine.startDate || today();
   if (day < start) return false;
@@ -247,6 +361,7 @@ function render() {
   $('#task-total').textContent = total; $('#count-all').textContent = total; $('#count-active').textContent = active; $('#count-completed').textContent = completed;
   $('#progress-count').textContent = `${completed} / ${total} 完了`; $('#progress-fill').style.width = `${total ? completed / total * 100 : 0}%`;
   $('#progress-message').textContent = total === 0 ? 'まずは、今日やることをひとつ書いてみましょう。' : active === 0 ? 'すべて完了！今日もおつかれさまでした。' : 'ひとつずつ進めていきましょう。';
+  renderCoffeeProgress();
   $('#clear-completed').hidden = completed === 0;
   document.querySelectorAll('.filter').forEach(button => { const selected = button.dataset.filter === state.filter; button.classList.toggle('active', selected); button.setAttribute('aria-pressed', String(selected)); });
   list.replaceChildren(); visibleRoutines.forEach(routine => list.append(makeTaskRow({ id: routine.id, title: routine.title, done: !!checks[routine.id], routine: true })));
@@ -412,11 +527,13 @@ function renderDailyQuote() {
 }
 function updateTask(id, changes) {
   state.tasks = state.tasks.map(task => task.id === id ? { ...task, ...changes } : task); const task = state.tasks.find(item => item.id === id);
+  if (changes.done === true && task?.done) changeCoffeeBeans(1);
+  if (changes.done === false && task) changeCoffeeBeans(-1);
   if (changes.done === false) removeRecord(id);
   persistAndRender();
 }
 function deleteTask(id) { const task = state.tasks.find(item => item.id === id); if (!task) return; addRecord({ ...task, status: task.done ? 'completed' : 'deleted' }); state.tasks = state.tasks.filter(item => item.id !== id); persistAndRender(); }
-function toggleRoutine(id) { const day = today(); state.routineChecks[day] ||= {}; state.routineChecks[day][id] = !state.routineChecks[day][id]; if (!state.routineChecks[day][id]) removeRecord(id, 'routine', day); save(ROUTINE_CHECKS_KEY, state.routineChecks); render(); }
+function toggleRoutine(id) { const day = today(); state.routineChecks[day] ||= {}; state.routineChecks[day][id] = !state.routineChecks[day][id]; changeCoffeeBeans(state.routineChecks[day][id] ? 1 : -1); if (!state.routineChecks[day][id]) removeRecord(id, 'routine', day); save(ROUTINE_CHECKS_KEY, state.routineChecks); render(); }
 function deleteRoutine(id) {
   const routine = state.routines.find(item => item.id === id);
   if (!routine || !window.confirm(`「${routine.title}」をルーティンから削除しますか？`)) return;
@@ -444,6 +561,7 @@ $('#theme-reset').addEventListener('click', () => applyThemeColor(DEFAULT_THEME_
 applyThemeColor(localStorage.getItem(THEME_COLOR_KEY) || DEFAULT_THEME_COLOR);
 rolloverIfNeeded();
 clearLiveCompletionRecords();
+initializeCoffeeProgress();
 const now = new Date(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(now).toUpperCase(); renderDailyQuote();
 render();
 function checkDayChange() { if (localStorage.getItem(ACTIVE_DAY_KEY) !== today()) { rolloverIfNeeded(); render(); $('#today-label').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date()).toUpperCase(); renderDailyQuote(); } }
